@@ -214,8 +214,8 @@ function FireStrike.Explode(pos: Vector3)
 	scorch.Anchored = true
 	scorch.CanCollide = false
 	scorch.CanQuery = false
-	scorch.Material = Enum.Material.Slate
-	scorch.Color = Color3.fromRGB(22, 20, 18)
+	scorch.Material = Enum.Material.SmoothPlastic
+	scorch.Color = Color3.fromRGB(12, 10, 8)
 	scorch.Shape = Enum.PartType.Cylinder
 	scorch.Size = Vector3.new(0.2, r * 1.2, r * 1.2)
 	scorch.CFrame = CFrame.new(pos + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90))
