@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fist skill panel – design</title>
+<style>
+  :root{
+    --panel: rgba(14,12,14,.78);
+    --row: rgba(32,28,30,.86);
+    --line: rgba(255,255,255,.10);
+    --text: #f4efe9;
+    --muted: #a69c94;
+    --fire: #ff7a1a;
+    --fire2: #ffc23d;
+    --ember: #c8321e;
+    --lock: #5d5652;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1280px;height:720px;font-family:Inter,Loma,sans-serif;color:var(--text);overflow:hidden;
+    background:
+      radial-gradient(ellipse at 30% 105%, #4d6b3a 0 30%, transparent 31%),
+      linear-gradient(180deg,#7fb3d9 0%,#b9d6ea 45%,#6f8f5b 46%,#4b6a3b 100%);}
+  .scene-label{position:absolute;left:24px;top:20px;font:600 13px Inter;color:#183048;opacity:.7}
+  /* character placeholder */
+  .char{position:absolute;left:560px;top:380px;width:46px;height:96px;border-radius:12px 12px 6px 6px;background:#2b3240;box-shadow:0 0 30px 8px rgba(255,140,40,.35)}
+  .char:before{content:"";position:absolute;left:9px;top:-30px;width:28px;height:28px;border-radius:6px;background:#e7c39c}
+
+  /* ===== skill panel ===== */
+  .panel{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:300px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;padding:2px 4px 8px}
+  .style{font:900 italic 30px/1 "Inter Display",Inter;letter-spacing:.5px;
+    background:linear-gradient(180deg,var(--fire2),var(--fire) 60%,var(--ember));-webkit-background-clip:text;color:transparent}
+  .style small{display:block;font:600 10px Inter;letter-spacing:2px;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-bottom:4px;font-style:normal}
+  .mlv{text-align:right;font:700 13px Inter}
+  .mlv span{display:block;font:500 10px Inter;color:var(--muted);letter-spacing:1px}
+  .xp{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 4px 12px}
+  .xp i{display:block;height:100%;width:64%;background:linear-gradient(90deg,var(--ember),var(--fire),var(--fire2))}
+
+  .row{position:relative;display:flex;align-items:center;gap:10px;height:54px;margin-top:6px;padding:0 10px 0 6px;
+    background:var(--row);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .key{flex:none;width:38px;height:38px;border-radius:7px;display:grid;place-items:center;
+    font:800 18px "JetBrains Mono",monospace;color:#1a120c;background:linear-gradient(180deg,var(--fire2),var(--fire));
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+  .info{flex:1;min-width:0}
+  .name{font:700 15px Inter;white-space:nowrap}
+  .meta{font:500 11px Inter;color:var(--muted);margin-top:2px}
+  .tag{font:700 11px Inter;color:var(--muted);text-align:right}
+  /* cooldown state */
+  .row.cd .key{background:#3a3330;color:#8f857e;box-shadow:none}
+  .row.cd .fill{position:absolute;left:0;top:0;bottom:0;width:62%;background:rgba(0,0,0,.45);border-right:2px solid var(--fire)}
+  .row.cd .secs{position:relative;font:800 16px "JetBrains Mono";color:var(--fire2)}
+  .row.cd .info,.row.cd .key{position:relative}
+  /* locked state */
+  .row.lock{background:rgba(24,22,22,.7)}
+  .row.lock .key{background:#2a2624;color:var(--lock);box-shadow:none}
+  .row.lock .name{color:var(--lock)}
+  .row.lock .tag{color:var(--ember)}
+  /* just pressed */
+  .row.active{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire),0 0 18px rgba(255,122,26,.45)}
+
+  /* annotations */
+  .note{position:absolute;font:600 13px Inter,Loma;color:#10202e;background:rgba(255,255,255,.85);padding:6px 9px;border-radius:6px;max-width:220px;line-height:1.35}
+  .note b{color:#b2400e}
+  .arrow{position:absolute;height:2px;background:rgba(255,255,255,.9)}
+</style></head>
+<body>
+  <div class="scene-label">IN-GAME PREVIEW · 1280 × 720</div>
+  <div class="char"></div>
+
+  <div class="panel">
+    <div class="head">
+      <div class="style"><small>FIGHTING STYLE</small>FIST</div>
+      <div class="mlv"><span>MASTERY</span>120</div>
+    </div>
+    <div class="xp"><i></i></div>
+
+    <div class="row active">
+      <div class="key">Z</div>
+      <div class="info"><div class="name">Iron Jab</div><div class="meta">Quick dash punch · 2s</div></div>
+      <div class="tag">Mas. 1</div>
+    </div>
+    <div class="row cd">
+      <div class="fill"></div>
+      <div class="key">X</div>
+      <div class="info"><div class="name">Rising Uppercut</div><div class="meta">Launches enemy · 6s</div></div>
+      <div class="secs">3.7</div>
+    </div>
+    <div class="row">
+      <div class="key">C</div>
+      <div class="info"><div class="name">Hundred Fists</div><div class="meta">Rapid barrage · 10s</div></div>
+      <div class="tag">Mas. 100</div>
+    </div>
+    <div class="row lock">
+      <div class="key">V</div>
+      <div class="info"><div class="name">Meteor Fist</div><div class="meta">Fire meteor from the sky</div></div>
+      <div class="tag">Mas. 200</div>
+    </div>
+    <div class="row lock">
+      <div class="key">F</div>
+      <div class="info"><div class="name">Quake Stomp</div><div class="meta">Shockwave around you</div></div>
+      <div class="tag">Mas. 300</div>
+    </div>
+  </div>
+
+  <div class="note" style="left:640px;top:150px"><b>พร้อมใช้</b> — ปุ่มสีส้ม กดแล้วกรอบเรืองแสงแวบหนึ่ง (Z)</div>
+  <div class="note" style="left:660px;top:250px"><b>คูลดาวน์</b> — แถบมืดหดจากซ้ายไปขวา ตัวเลขวินาทีอยู่ขวา (X)</div>
+  <div class="note" style="left:640px;top:470px"><b>ล็อกอยู่</b> — สีเทา บอก Mastery ที่ต้องการเป็นสีแดง (V, F)</div>
+</body></html>
