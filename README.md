@@ -25,9 +25,6 @@
 - `src/ReplicatedStorage/FireStrike.luau`: เอฟเฟกต์อุกกาบาตระเบิดไฟ ใช้กับสกิล V (Meteor Fist) ปรับค่าได้ใน `FireStrike.Config`
 - `src/StarterPlayerScripts/ExplosionShake.client.luau`: กล้องสั่นเมื่อระเบิดอยู่ใกล้
 
-### ตัวละคร R6
-- `src/ServerScriptService/ForceR6.server.luau`: ทุกคนเกิดเป็นตัวละคร R6 โดยยังใช้หน้าตาอวตารของตัวเอง ทำให้ท่าและเอฟเฟกต์ออกมาเหมือนกันทุกคน
-
 ### สไตล์ต่อสู้: หมัด (Fist)
 - `src/ReplicatedStorage/FistConfig.luau`: ข้อมูลสกิล (ชื่อ คูลดาวน์ Mastery ที่ต้องมี และดาเมจ) แก้ตัวเลขที่ไฟล์นี้ได้
 - `src/ServerScriptService/FistCombat.server.luau`: ตรวจคูลดาวน์และ Mastery, ฮิตบ็อกซ์, ดาเมจ, กระเด็น, เอฟเฟกต์, XP และหุ่นฝึก 3 ตัว
