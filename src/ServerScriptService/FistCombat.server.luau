@@ -13,6 +13,10 @@ local remote = ReplicatedStorage:FindFirstChild("FistSkill") or Instance.new("Re
 remote.Name = "FistSkill"
 remote.Parent = ReplicatedStorage
 
+local animRemote = ReplicatedStorage:FindFirstChild("FistAnim") or Instance.new("RemoteEvent")
+animRemote.Name = "FistAnim"
+animRemote.Parent = ReplicatedStorage
+
 local fx = workspace:FindFirstChild("FistFX") or Instance.new("Folder")
 fx.Name = "FistFX"
 fx.Parent = workspace
@@ -22,6 +26,7 @@ local GOLD = Color3.fromRGB(255, 194, 61)
 local EMBER = Color3.fromRGB(200, 50, 30)
 
 local cooldowns = {} -- [player][key] = time when ready
+local combos = {} -- [player] = { index, last }
 
 ---------------------------------------------------------------- players & mastery
 Players.PlayerAdded:Connect(function(player)
@@ -31,6 +36,7 @@ Players.PlayerAdded:Connect(function(player)
 end)
 Players.PlayerRemoving:Connect(function(player)
 	cooldowns[player] = nil
+	combos[player] = nil
 end)
 
 local function addXP(player, amount)
@@ -182,6 +188,7 @@ end
 
 -- X: uppercut that launches enemies upward
 skills.X = function(player, root, cfg)
+	task.wait(0.14) -- crouch wind-up
 	local dir = flatLook(root)
 	local front = root.Position + dir * 4
 	lunge(root, dir * 25 + Vector3.new(0, 45, 0), 0.2)
@@ -200,6 +207,7 @@ end
 
 -- C: barrage of fists
 skills.C = function(player, root, cfg)
+	task.wait(0.06)
 	for _ = 1, cfg.hits do
 		if not root.Parent then return end
 		local dir = flatLook(root)
@@ -237,7 +245,8 @@ skills.V = function(player, root, cfg, target)
 	local hit = workspace:Raycast(target + Vector3.new(0, 200, 0), Vector3.new(0, -400, 0), params)
 	if hit then target = hit.Position end
 
-	burst(CFrame.new(root.Position + Vector3.new(0, 3, 0)), 3, FIRE, 3, 0.4)
+	burst(CFrame.new(root.Position + Vector3.new(0, 4, 0)), 3, FIRE, 3, 0.4)
+	task.wait(0.55) -- fist raised to the sky, then the strike
 	FireStrike.Meteor(target, function(pos)
 		hitArea(player, pos, 20, cfg.damage, function(t)
 			local away = t.Position - pos
@@ -263,20 +272,61 @@ skills.F = function(player, root, cfg)
 	end)
 end
 
+-- basic punch: 4-hit combo, the 4th is a launcher
+local function punch(player, root)
+	local P = Config.Punch
+	local now = os.clock()
+	local c = combos[player] or { index = 0, last = 0 }
+	if now - c.last > P.comboReset then c.index = 0 end
+	c.index = c.index % 4 + 1
+	c.last = now
+	combos[player] = c
+	local finisher = c.index == 4
+	animRemote:FireAllClients(player.Character, "Punch" .. c.index)
+	task.wait(finisher and 0.18 or 0.12)
+	if not root.Parent then return end
+	local dir = flatLook(root)
+	local front = root.Position + dir * 3.5
+	lunge(root, dir * 18, 0.08)
+	burst(CFrame.new(front), finisher and 2.6 or 1.6, finisher and GOLD or FIRE, 2.2, 0.16)
+	hitArea(player, front, 5, finisher and P.finisherDamage or P.damage, function()
+		return finisher and (dir * 40 + Vector3.new(0, 30, 0)) or dir * 6
+	end)
+	return finisher
+end
+
 ---------------------------------------------------------------- requests
 remote.OnServerEvent:Connect(function(player, key, target)
-	local cfg = type(key) == "string" and Config.Skills[key]
 	local cds = cooldowns[player]
-	if not cfg or not cds then return end
+	if not cds or type(key) ~= "string" then return end
 	local character = player.Character
 	local root = rootOf(character)
 	local hum = character and character:FindFirstChildOfClass("Humanoid")
 	if not root or not hum or hum.Health <= 0 then return end
-	if (player:GetAttribute("FistMastery") or 0) < cfg.mastery then return end
 	local now = os.clock()
+	-- a skill or punch already in progress blocks new ones briefly
+	if (cds.busy or 0) > now then return end
+
+	if key == "M1" then
+		if (cds.M1 or 0) > now then return end
+		cds.M1 = now + Config.Punch.cooldown
+		cds.busy = now + 0.2
+		task.spawn(function()
+			if punch(player, root) then
+				cds.M1 = os.clock() + Config.Punch.finisherCooldown
+			end
+		end)
+		return
+	end
+
+	local cfg = Config.Skills[key]
+	if not cfg then return end
+	if (player:GetAttribute("FistMastery") or 0) < cfg.mastery then return end
 	if (cds[key] or 0) > now then return end
 	cds[key] = now + cfg.cooldown
+	cds.busy = now + 0.4
 	remote:FireClient(player, key, cfg.cooldown)
+	animRemote:FireAllClients(character, key)
 	task.spawn(skills[key], player, root, cfg, target)
 end)
 

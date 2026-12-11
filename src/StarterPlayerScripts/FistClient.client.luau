@@ -9,6 +9,13 @@ local player = Players.LocalPlayer
 local mouse = player:GetMouse()
 local Config = require(ReplicatedStorage:WaitForChild("FistConfig"))
 local remote = ReplicatedStorage:WaitForChild("FistSkill")
+local animRemote = ReplicatedStorage:WaitForChild("FistAnim")
+local Animator = require(ReplicatedStorage:WaitForChild("FistAnimator"))
+
+-- play punch / skill animations for every character (Motor6D poses do not replicate)
+animRemote.OnClientEvent:Connect(function(character, name)
+	Animator.Play(character, name)
+end)
 
 ---------------------------------------------------------------- style
 local PANEL = Color3.fromRGB(14, 12, 14)
@@ -166,9 +173,28 @@ end
 local KEYS = { [Enum.KeyCode.Z] = "Z", [Enum.KeyCode.X] = "X", [Enum.KeyCode.C] = "C", [Enum.KeyCode.V] = "V", [Enum.KeyCode.F] = "F" }
 UserInputService.InputBegan:Connect(function(input, gp)
 	if gp or UserInputService:GetFocusedTextBox() then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		remote:FireServer("M1")
+		return
+	end
 	local key = KEYS[input.KeyCode]
 	if key then use(key) end
 end)
+
+-- PUNCH button for touch screens, just above the skill panel
+if UserInputService.TouchEnabled then
+	local punchBtn = new("TextButton", {
+		Name = "Punch", Text = "PUNCH", Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = Color3.fromRGB(26, 18, 12),
+		AutoButtonColor = true, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(1, 1),
+		Size = UDim2.fromOffset(84, 84), Position = UDim2.new(1, -10, 1, -420),
+	}, gui)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, punchBtn)
+	fireGradient(punchBtn, 90)
+	punchBtn.Activated:Connect(function() remote:FireServer("M1") end)
+	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		punchBtn.Position = UDim2.new(1, -10, 1, -(panel.AbsoluteSize.Y + 20))
+	end)
+end
 for key, r in pairs(rows) do
 	r.row.Activated:Connect(function() use(key) end)
 end
