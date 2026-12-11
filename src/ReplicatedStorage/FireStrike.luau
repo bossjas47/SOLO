@@ -241,7 +241,8 @@ function FireStrike.Explode(pos: Vector3)
 end
 
 ---------------------------------------------------------------- meteor
-function FireStrike.Meteor(target: Vector3)
+-- onImpact (optional) runs right after the explosion, e.g. to apply skill damage
+function FireStrike.Meteor(target: Vector3, onImpact: ((Vector3) -> ())?)
 	local cfg = FireStrike.Config
 	local start = target + Vector3.new((math.random() - 0.5) * 120, cfg.SpawnHeight, (math.random() - 0.5) * 120)
 
@@ -301,6 +302,9 @@ function FireStrike.Meteor(target: Vector3)
 			conn:Disconnect()
 			rock:Destroy()
 			FireStrike.Explode(target)
+			if onImpact then
+				task.spawn(onImpact, target)
+			end
 		end
 	end)
 end

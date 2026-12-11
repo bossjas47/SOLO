@@ -27,3 +27,19 @@
 - `src/StarterPlayerScripts/ExplosionShake.client.luau`: กล้องสั่นเมื่อระเบิดอยู่ใกล้
 
 เรียกใช้จากสคริปต์อื่นฝั่ง server ได้ด้วย: `require(ReplicatedStorage.FireStrike).Barrage(ตำแหน่ง, 5)`
+
+### สไตล์ต่อสู้: หมัด (Fist)
+- `src/ReplicatedStorage/FistConfig.luau`: ข้อมูลสกิล (ชื่อ คูลดาวน์ Mastery ที่ต้องมี และดาเมจ) แก้ตัวเลขที่ไฟล์นี้ได้
+- `src/ServerScriptService/FistCombat.server.luau`: ตรวจคูลดาวน์และ Mastery, ฮิตบ็อกซ์, ดาเมจ, กระเด็น, เอฟเฟกต์, XP และหุ่นฝึก 3 ตัว
+- `src/StarterPlayerScripts/FistClient.client.luau`: แผงสกิลมุมขวาล่าง กดปุ่ม Z X C V F หรือแตะแถวบนจอสัมผัส
+- ภาพดีไซน์: `docs/design/fist-skill-ui.png`
+
+| ปุ่ม | ท่า | Mastery | คูลดาวน์ | ดาเมจ |
+|---|---|---|---|---|
+| Z | Iron Jab: พุ่งชก | 1 | 2 วิ | 15 |
+| X | Rising Uppercut: อัปเปอร์คัตลอยศัตรู | 50 | 6 วิ | 25 |
+| C | Hundred Fists: รัวหมัด 12 ครั้ง | 100 | 10 วิ | 4 × 12 |
+| V | Meteor Fist: อุกกาบาตไฟลงที่เมาส์ชี้ | 200 | 18 วิ | 60 |
+| F | Quake Stomp: คลื่นกระแทกรอบตัว | 300 | 14 วิ | 35 |
+
+เวลาทดสอบใน Studio ผู้เล่นจะได้ Mastery 300 ทันที ใช้ได้ทุกท่า ส่วนในเกมจริงเริ่มที่ 1 และได้ XP ทุกครั้งที่ตีโดน
