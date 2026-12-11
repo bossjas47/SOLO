@@ -148,13 +148,14 @@ local function hitArea(player, pos, radius, damage, knock)
 	return hits
 end
 
--- Push the attacker's root along `velocity` for `time` seconds
+-- Push the attacker's root along `velocity` for `time` seconds.
+-- Uses a bounded force: an unlimited MaxForce can stall the physics solver.
 local function lunge(root, velocity, time)
 	local att = Instance.new("Attachment")
 	att.Parent = root
 	local lv = Instance.new("LinearVelocity")
 	lv.Attachment0 = att
-	lv.MaxForce = math.huge
+	lv.MaxForce = root.AssemblyMass * 4000
 	lv.VectorVelocity = velocity
 	lv.RelativeTo = Enum.ActuatorRelativeTo.World
 	lv.Parent = root
