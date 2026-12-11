@@ -11,9 +11,6 @@ FistConfig.Skills = {
 	F = { name = "Quake Stomp", desc = "Shockwave around you", cooldown = 14, mastery = 300, damage = 35 },
 }
 
--- basic punch combo (left click / PUNCH button)
-FistConfig.Punch = { cooldown = 0.32, finisherCooldown = 0.7, damage = 8, finisherDamage = 14, comboReset = 1 }
-
 FistConfig.StartMastery = 1
 FistConfig.StudioMastery = 300 -- in Studio every skill is unlocked so you can test them
 FistConfig.MaxMastery = 600

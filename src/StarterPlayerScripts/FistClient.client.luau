@@ -1,4 +1,4 @@
--- FistClient: Fist skill panel (bottom-right) and input. Keys Z X C V F, or tap a row on touch screens.
+-- FistClient: Fist skill panel (bottom-right) and input. Keys Z X C V F, or tap a skill row on touch screens.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -15,6 +15,12 @@ local Animator = require(ReplicatedStorage:WaitForChild("FistAnimator"))
 -- play punch / skill animations for every character (Motor6D poses do not replicate)
 animRemote.OnClientEvent:Connect(function(character, name)
 	Animator.Play(character, name)
+end)
+if player.Character then Animator.Preload(player.Character) end
+player.CharacterAdded:Connect(function(character)
+	character:WaitForChild("Humanoid")
+	task.wait(0.5)
+	Animator.Preload(character)
 end)
 
 ---------------------------------------------------------------- style
@@ -173,28 +179,10 @@ end
 local KEYS = { [Enum.KeyCode.Z] = "Z", [Enum.KeyCode.X] = "X", [Enum.KeyCode.C] = "C", [Enum.KeyCode.V] = "V", [Enum.KeyCode.F] = "F" }
 UserInputService.InputBegan:Connect(function(input, gp)
 	if gp or UserInputService:GetFocusedTextBox() then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		remote:FireServer("M1")
-		return
-	end
 	local key = KEYS[input.KeyCode]
 	if key then use(key) end
 end)
 
--- PUNCH button for touch screens, just above the skill panel
-if UserInputService.TouchEnabled then
-	local punchBtn = new("TextButton", {
-		Name = "Punch", Text = "PUNCH", Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = Color3.fromRGB(26, 18, 12),
-		AutoButtonColor = true, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(1, 1),
-		Size = UDim2.fromOffset(84, 84), Position = UDim2.new(1, -10, 1, -420),
-	}, gui)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, punchBtn)
-	fireGradient(punchBtn, 90)
-	punchBtn.Activated:Connect(function() remote:FireServer("M1") end)
-	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		punchBtn.Position = UDim2.new(1, -10, 1, -(panel.AbsoluteSize.Y + 20))
-	end)
-end
 for key, r in pairs(rows) do
 	r.row.Activated:Connect(function() use(key) end)
 end

@@ -1,8 +1,9 @@
--- FistAnimator: procedural keyframe animations for punches and Fist skills.
--- Works on R6 and R15 without uploaded animation assets: it overrides Motor6D.Transform
--- every frame after Roblox's own Animator has run, so only the limbs an animation uses move.
--- Motor6D.Transform does not replicate, so every client plays the animation for every character.
-local RunService = game:GetService("RunService")
+-- FistAnimator: keyframe animations for punches and Fist skills, built in code.
+-- Each animation is turned into a KeyframeSequence at runtime and registered with
+-- KeyframeSequenceProvider, then played through the character's own Animator.
+-- No uploaded animation assets are needed, and it works on R6 and R15 rigs
+-- (Motor6D or AnimationConstraint joints). Each client builds and plays them locally.
+local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
 
 local Animator = {}
 
@@ -26,24 +27,6 @@ local function V(x, y, z) return Vector3.new(x or 0, y or 0, z or 0) end
 local function K(t, pose) return { t = t, pose = pose } end
 
 local A = {}
-
--- basic punch combo (4 hits)
-A.Punch1 = { K(0.07, { Root = V(0, -25), RA = V(-25, 0, 10), RE = V(90), LA = V(60, 0, -15), LE = V(100) }),
-	K(0.14, { Root = V(-5, 30), RA = V(92), RE = V(5), LA = V(55, 0, -15), LE = V(100) }),
-	K(0.24, { Root = V(-5, 30), RA = V(92), RE = V(5), LA = V(55, 0, -15), LE = V(100) }),
-	K(0.36, {}) }
-A.Punch2 = { K(0.07, { Root = V(0, 25), LA = V(-25, 0, -10), LE = V(90), RA = V(60, 0, 15), RE = V(100) }),
-	K(0.14, { Root = V(-5, -30), LA = V(92), LE = V(5), RA = V(55, 0, 15), RE = V(100) }),
-	K(0.24, { Root = V(-5, -30), LA = V(92), LE = V(5), RA = V(55, 0, 15), RE = V(100) }),
-	K(0.36, {}) }
-A.Punch3 = { K(0.08, { Root = V(0, -35), RA = V(20, 0, 70), RE = V(80), LA = V(60, 0, -15), LE = V(100) }),
-	K(0.16, { Root = V(-5, 40), RA = V(85, 40, 20), RE = V(30), LA = V(40, 0, -20), LE = V(90) }),
-	K(0.26, { Root = V(-5, 40), RA = V(85, 40, 20), RE = V(30), LA = V(40, 0, -20), LE = V(90) }),
-	K(0.4, {}) }
-A.Punch4 = { K(0.1, { Root = V(-15, -20), RA = V(-30, 0, 10), RE = V(100), RL = V(25), LL = V(-15), LA = V(60, 0, -15), LE = V(100) }),
-	K(0.2, { Root = V(10, 25), RA = V(160), RE = V(20), RL = V(-10), LL = V(10), LA = V(-20), LE = V(40) }),
-	K(0.34, { Root = V(10, 25), RA = V(160), RE = V(20), LA = V(-20), LE = V(40) }),
-	K(0.5, {}) }
 
 -- Z: Iron Jab (dash punch)
 A.Z = { K(0.1, { Root = V(-10, -35), RA = V(-35, 0, 10), RE = V(100), LA = V(60, 0, -20), LE = V(110), RL = V(20), LL = V(-20) }),
@@ -91,83 +74,114 @@ A.F = { K(0.12, { Root = V(-10), RA = V(150, 0, 20), RE = V(30), LA = V(150, 0, 
 Animator.Animations = A
 
 ---------------------------------------------------------------- playback
-local rigs = setmetatable({}, { __mode = "k" }) -- character -> { limb -> motor }
-local playing = {} -- character -> { anim, start, limbs }
+local rigCache = setmetatable({}, { __mode = "k" }) -- character -> { tracks = {name -> AnimationTrack} }
 
-local function rigOf(character)
-	local rig = rigs[character]
-	if rig then return rig end
-	rig = {}
-	local byName = {}
+-- joint info for a character: limb id -> { part0, part1, rot }, plus part1 name -> part0 name
+local function scanRig(character)
+	local byName, parentOf = {}, {}
 	for _, d in ipairs(character:GetDescendants()) do
-		if d:IsA("Motor6D") then byName[d.Name] = d end
+		local p0, p1, rot
+		if d:IsA("Motor6D") then
+			p0, p1, rot = d.Part0, d.Part1, d.C0.Rotation
+		elseif d:IsA("AnimationConstraint") and d.Attachment0 and d.Attachment1 then
+			p0, p1, rot = d.Attachment0.Parent, d.Attachment1.Parent, d.Attachment0.CFrame.Rotation
+		end
+		if p0 and p1 then
+			byName[d.Name] = { part0 = p0.Name, part1 = p1.Name, rot = rot }
+			parentOf[p1.Name] = p0.Name
+		end
 	end
+	local limbs = {}
 	for limb, names in pairs(MOTORS) do
 		for _, n in ipairs(names) do
-			if byName[n] then rig[limb] = byName[n] break end
+			if byName[n] then limbs[limb] = byName[n] break end
 		end
 	end
-	rigs[character] = rig
-	return rig
+	return limbs, parentOf
 end
 
-local function ease(a)
-	return 1 - (1 - a) * (1 - a) -- quad out
-end
-
-local function sample(anim, limb, t)
-	local prevT, prevV = 0, Vector3.zero
+local function buildSequence(anim, limbs, parentOf)
+	local used = {}
 	for _, k in ipairs(anim) do
-		local v = k.pose[limb] or Vector3.zero
-		if t <= k.t then
-			local a = k.t > prevT and (t - prevT) / (k.t - prevT) or 1
-			return prevV:Lerp(v, ease(a))
+		for limb in pairs(k.pose) do
+			if limbs[limb] then used[limb] = true end
 		end
-		prevT, prevV = k.t, v
 	end
-	return nil -- finished
+	local ks = Instance.new("KeyframeSequence")
+	ks.Loop = false
+	ks.Priority = Enum.AnimationPriority.Action
+
+	local function addKeyframe(t, pose)
+		local kf = Instance.new("Keyframe")
+		kf.Time = t
+		local poses = {}
+		local function poseFor(partName)
+			if poses[partName] then return poses[partName] end
+			local p = Instance.new("Pose")
+			p.Name = partName
+			p.EasingStyle = Enum.PoseEasingStyle.Cubic
+			p.EasingDirection = Enum.PoseEasingDirection.Out
+			local parentName = parentOf[partName]
+			p.Parent = parentName and poseFor(parentName) or kf
+			poses[partName] = p
+			return p
+		end
+		for limb in pairs(used) do
+			local j = limbs[limb]
+			local deg = pose[limb] or Vector3.zero
+			local r = CFrame.fromEulerAnglesXYZ(math.rad(deg.X), math.rad(deg.Y), math.rad(deg.Z))
+			-- pose angles are in the parent part's space; convert to the joint's own space
+			poseFor(j.part1).CFrame = j.rot:Inverse() * r * j.rot
+		end
+		kf.Parent = ks
+	end
+
+	addKeyframe(0, {})
+	for _, k in ipairs(anim) do
+		addKeyframe(k.t, k.pose)
+	end
+	return ks
+end
+
+local function tracksFor(character)
+	local entry = rigCache[character]
+	if entry then return entry end
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	local animator = hum and (hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum))
+	if not animator then return nil end
+	local limbs, parentOf = scanRig(character)
+	entry = { tracks = {} }
+	for name, anim in pairs(A) do
+		local ok, track = pcall(function()
+			local id = KeyframeSequenceProvider:RegisterKeyframeSequence(buildSequence(anim, limbs, parentOf))
+			local a = Instance.new("Animation")
+			a.AnimationId = id
+			return animator:LoadAnimation(a)
+		end)
+		if ok then
+			entry.tracks[name] = track
+		else
+			warn("FistAnimator: could not build " .. name .. ": " .. tostring(track))
+		end
+	end
+	rigCache[character] = entry
+	return entry
 end
 
 function Animator.Play(character, name, speed)
-	local anim = A[name]
-	if not character or not anim then return end
-	local limbs = {}
-	for _, k in ipairs(anim) do
-		for limb in pairs(k.pose) do limbs[limb] = true end
+	if not character or not A[name] then return end
+	local entry = tracksFor(character)
+	local track = entry and entry.tracks[name]
+	if not track then return end
+	for _, other in pairs(entry.tracks) do
+		if other ~= track and other.IsPlaying then other:Stop(0.05) end
 	end
-	rigs[character] = nil -- re-scan in case the character changed
-	playing[character] = { anim = anim, start = os.clock(), speed = speed or 1, limbs = limbs }
+	track:Play(0.05, 1, speed or 1)
 end
 
-local step = RunService.PreSimulation or RunService.Stepped
-step:Connect(function()
-	local now = os.clock()
-	for character, track in pairs(playing) do
-		if not character.Parent then
-			playing[character] = nil
-			continue
-		end
-		local rig = rigOf(character)
-		local t = (now - track.start) * track.speed
-		local done = false
-		for limb in pairs(track.limbs) do
-			local motor = rig[limb]
-			if motor then
-				local deg = sample(track.anim, limb, t)
-				if not deg then
-					done = true
-					break
-				end
-				local r = CFrame.fromEulerAnglesXYZ(math.rad(deg.X), math.rad(deg.Y), math.rad(deg.Z))
-				local c0 = motor.C0.Rotation
-				-- rotate about the joint in the parent's space, whatever the rig's joint orientation
-				motor.Transform = c0:Inverse() * r * c0
-			end
-		end
-		if done or t > track.anim[#track.anim].t then
-			playing[character] = nil
-		end
-	end
-end)
+-- build a character's tracks ahead of time so the first punch has no hitch
+function Animator.Preload(character)
+	if character then task.spawn(tracksFor, character) end
+end
 
 return Animator
