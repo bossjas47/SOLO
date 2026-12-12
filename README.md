@@ -31,7 +31,7 @@
 - ใบไม้ชนไม่ได้ (เดินทะลุ/สกิลไม่ติด) ลำต้นชนได้ ใบไม้ทรงรีใช้ Block + SpecialMesh Sphere เพราะ Part ทรง Ball จะกลมเสมอ
 
 ### ก็อบลิน (Goblin)
-- `src/ServerScriptService/GoblinBuilder.luau`: โมเดลก็อบลินหน้าเจ้าเล่ห์ถือดาบสั้น สร้างจากพาร์ต `GoblinBuilder.Build(CFrame)` ได้ Model ชื่อ `Goblin` พร้อม Humanoid
+- `src/ServerScriptService/GoblinBuilder.luau`: ก็อบลินหน้าเจ้าเล่ห์ถือดาบสั้น (falchion) รูปทรงโค้งมนแบบออร์แกนิก (วงรี, ทรงกระบอก, หูและจมูกเรียวต่อกันเป็นช่วง) พุงพลุ้ย เสื้อหนัง ขนสัตว์คลุมไหล่ สร้อยเขี้ยว เกราะไหล่มีหนาม นิ้วมีเล็บ `GoblinBuilder.Build(CFrame)` ได้ Model `Goblin` พร้อม Humanoid
 - **กระดูก (Motor6D) ชื่อมาตรฐาน R15:** Root, Waist, Neck, Left/RightShoulder, Elbow, Wrist, Hip, Knee, Ankle ใช้กับ Animation Editor ของ Roblox และ FistAnimator ได้เลย
 - กระดูกพิเศษ: `LeftEar` / `RightEar` (หูกระดิก), `SwordGrip` (ขยับดาบแยกจากมือได้)
 - หน้า เสื้อผ้า และรายละเอียดดาบ ติดกับกระดูกด้วย Weld จึงขยับตามกระดูก
