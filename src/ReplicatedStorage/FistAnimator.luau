@@ -91,6 +91,30 @@ A.F = {
 	K(0.7, {}),
 }
 
+-- Basic attack combo (tap the screen while holding Fist): jab, cross, hook, heavy straight
+A.Punch1 = { -- left jab
+	K(0.06, { Root = V(-6, -22), RA = V(70, 0, 10), LA = V(92, 0, -4), RL = V(-10), LL = V(14), Head = V(0, 18) }),
+	K(0.16, { Root = V(-6, -22), RA = V(70, 0, 10), LA = V(92, 0, -4), RL = V(-10), LL = V(14), Head = V(0, 18) }),
+	K(0.3, {}),
+}
+A.Punch2 = { -- right cross
+	K(0.07, { Root = V(-8, 26), RA = V(94, 0, -4), LA = V(70, 0, -12), RL = V(-18), LL = V(22), Head = V(0, -20) }),
+	K(0.17, { Root = V(-8, 26), RA = V(94, 0, -4), LA = V(70, 0, -12), RL = V(-18), LL = V(22), Head = V(0, -20) }),
+	K(0.32, {}),
+}
+A.Punch3 = { -- left hook, elbow out and swinging across
+	K(0.05, { Root = V(-4, 20), RA = V(70, 0, 10), LA = V(85, 0, -70), RL = V(-8), LL = V(12), Head = V(0, -15) }),
+	K(0.13, { Root = V(-8, -30), RA = V(70, 0, 10), LA = V(90, 0, -25), RL = V(-12), LL = V(16), Head = V(0, 22) }),
+	K(0.22, { Root = V(-8, -30), RA = V(70, 0, 10), LA = V(90, 0, -25), RL = V(-12), LL = V(16), Head = V(0, 22) }),
+	K(0.36, {}),
+}
+A.Punch4 = { -- heavy right straight: pull back, then lunge through
+	K(0.1, { Root = V(-2, -30), RA = V(-30, 0, 15), LA = V(85, 0, -10), RL = V(-6), LL = V(10), Head = V(0, 22) }),
+	K(0.2, { Root = V(-16, 32), RA = V(98, 0, -4), LA = V(10, 0, -18), RL = V(-30), LL = V(34), Head = V(5, -24) }),
+	K(0.38, { Root = V(-16, 32), RA = V(98, 0, -4), LA = V(10, 0, -18), RL = V(-30), LL = V(34), Head = V(5, -24) }),
+	K(0.55, {}),
+}
+
 Animator.Animations = A
 
 ---------------------------------------------------------------- playback

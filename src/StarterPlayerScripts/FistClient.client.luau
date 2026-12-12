@@ -175,10 +175,25 @@ local function setEquipped(on)
 	equipped = on
 	panel.Visible = on
 end
+-- basic attack: tapping the screen (or left click) while holding Fist fires Tool.Activated
+local lastPunch = 0
+local hooked = setmetatable({}, { __mode = "k" })
+local function hookTool(tool)
+	if hooked[tool] then return end
+	hooked[tool] = true
+	tool.Activated:Connect(function()
+		local now = os.clock()
+		if now - lastPunch < 0.1 then return end
+		lastPunch = now
+		remote:FireServer("M1")
+	end)
+end
 local function watchCharacter(character)
-	setEquipped(character:FindFirstChild(Config.ToolName) ~= nil)
+	local held = character:FindFirstChild(Config.ToolName)
+	if held and held:IsA("Tool") then hookTool(held) end
+	setEquipped(held ~= nil)
 	character.ChildAdded:Connect(function(child)
-		if child:IsA("Tool") and child.Name == Config.ToolName then setEquipped(true) end
+		if child:IsA("Tool") and child.Name == Config.ToolName then hookTool(child) setEquipped(true) end
 	end)
 	character.ChildRemoved:Connect(function(child)
 		if child:IsA("Tool") and child.Name == Config.ToolName then setEquipped(false) end

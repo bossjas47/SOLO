@@ -56,8 +56,10 @@ Players.PlayerAdded:Connect(onPlayer)
 for _, player in ipairs(Players:GetPlayers()) do
 	if not cooldowns[player] then onPlayer(player) end
 end
+local combos = {} -- [player] = { index, last }
 Players.PlayerRemoving:Connect(function(player)
 	cooldowns[player] = nil
+	combos[player] = nil
 end)
 
 local function addXP(player, amount)
@@ -295,6 +297,29 @@ skills.F = function(player, root, cfg)
 end
 
 ---------------------------------------------------------------- requests
+-- basic attack: 4-hit combo (jab, cross, hook, heavy straight); the 4th knocks back
+local function punch(player, root)
+	local P = Config.Punch
+	local now = os.clock()
+	local c = combos[player] or { index = 0, last = 0 }
+	if now - c.last > P.comboReset then c.index = 0 end
+	c.index = c.index % 4 + 1
+	c.last = now
+	combos[player] = c
+	local finisher = c.index == 4
+	animRemote:FireAllClients(player.Character, "Punch" .. c.index)
+	task.wait(finisher and 0.18 or 0.08)
+	if not root.Parent then return finisher end
+	local dir = flatLook(root)
+	local front = root.Position + dir * 3.5
+	lunge(root, dir * (finisher and 26 or 14), 0.08)
+	burst(CFrame.new(front), finisher and 2.6 or 1.5, finisher and GOLD or FIRE, 2.2, 0.15)
+	hitArea(player, front, 5, finisher and P.finisherDamage or P.damage, function()
+		return finisher and (dir * 45 + Vector3.new(0, 25, 0)) or dir * 6
+	end)
+	return finisher
+end
+
 remote.OnServerEvent:Connect(function(player, key, target)
 	local cds = cooldowns[player]
 	if not cds or type(key) ~= "string" then return end
@@ -307,6 +332,18 @@ remote.OnServerEvent:Connect(function(player, key, target)
 	local now = os.clock()
 	-- a skill or punch already in progress blocks new ones briefly
 	if (cds.busy or 0) > now then return end
+
+	if key == "M1" then
+		if (cds.M1 or 0) > now then return end
+		cds.M1 = now + Config.Punch.cooldown
+		cds.busy = now + 0.15
+		task.spawn(function()
+			if punch(player, root) then
+				cds.M1 = os.clock() + Config.Punch.finisherCooldown
+			end
+		end)
+		return
+	end
 
 	local cfg = Config.Skills[key]
 	if not cfg then return end

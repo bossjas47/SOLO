@@ -24,4 +24,7 @@ function FistConfig.XPNeeded(mastery: number): number
 	return 20 + math.floor(mastery * 0.5)
 end
 
+-- basic attack: tap the screen / left click while holding Fist. 4-hit combo, the 4th knocks back
+FistConfig.Punch = { cooldown = 0.3, finisherCooldown = 0.65, damage = 6, finisherDamage = 12, comboReset = 1.2 }
+
 return FistConfig
