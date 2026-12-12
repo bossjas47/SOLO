@@ -14,6 +14,14 @@ local shakeRemote = ReplicatedStorage:FindFirstChild("ExplosionShake") or Instan
 shakeRemote.Name = "ExplosionShake"
 shakeRemote.Parent = ReplicatedStorage
 
+-- layered particle effects are drawn on every client by FistVFX (see ReplicatedStorage.FistVFX)
+local vfxRemote = ReplicatedStorage:FindFirstChild("FistVFXEvent") or Instance.new("RemoteEvent")
+vfxRemote.Name = "FistVFXEvent"
+vfxRemote.Parent = ReplicatedStorage
+local function vfx(kind, ...)
+	vfxRemote:FireAllClients(kind, ...)
+end
+
 local remote = ReplicatedStorage:FindFirstChild("FistSkill") or Instance.new("RemoteEvent")
 remote.Name = "FistSkill"
 remote.Parent = ReplicatedStorage
@@ -101,19 +109,13 @@ local function neon(size, cf, color, shape)
 	return p
 end
 
-local function burst(cf, size, color, grow, life)
-	local p = neon(Vector3.one * size, cf, color, Enum.PartType.Ball)
-	p.Transparency = 0.15
-	TweenService:Create(p, TweenInfo.new(life or 0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.one * size * (grow or 2.5),
-		Transparency = 1,
-	}):Play()
-	Debris:AddItem(p, (life or 0.25) + 0.05)
+local function burst(cf, size)
+	vfx("Impact", cf.Position, cf.LookVector, size / 2.5)
 end
 
 local function ring(pos, from, to, color, life)
 	local r = neon(Vector3.new(0.5, from, from), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), color, Enum.PartType.Cylinder)
-	r.Transparency = 0.2
+	r.Transparency = 0.6
 	TweenService:Create(r, TweenInfo.new(life, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
 		Size = Vector3.new(0.5, to, to),
 		Transparency = 1,
@@ -189,7 +191,8 @@ local function hitArea(player, pos, radius, damage, knock, sound)
 					lunge(root, v, 0.1)
 				end
 			end
-			burst(CFrame.new(root and root.Position or pos), 2, PALE, 2.2, 0.2)
+			local at = root and root.Position or pos
+			vfx("Impact", at, at - pos, 0.8)
 			Sounds.Play(sound or "Hit", root or pos)
 		end
 	end
@@ -213,6 +216,7 @@ skills.Z = function(player, root, cfg)
 	local dir = flatLook(root)
 	lunge(root, dir * 40, 0.12)
 	Sounds.Play("HeavySwing", root)
+	vfx("WindCone", root.Position, dir, 12, 1)
 	burst(root.CFrame * CFrame.new(0, 0, -2), 2.5, WHITE, 2, 0.2)
 	task.wait(0.16)
 	local front = root.Position + dir * 4
@@ -229,7 +233,8 @@ skills.X = function(player, root, cfg)
 	local front = root.Position + dir * 4
 	Sounds.Play("Uppercut", root)
 	local arc = neon(Vector3.new(1, 8, 2), CFrame.new(front) * CFrame.Angles(math.rad(-20), 0, 0), WHITE)
-	arc.Transparency = 0.2
+	arc.Transparency = 0.45
+	vfx("WindCone", front - Vector3.new(0, 1.5, 0), (dir * 0.35 + Vector3.new(0, 1, 0)).Unit, 10, 0.9)
 	TweenService:Create(arc, TweenInfo.new(0.3), {
 		CFrame = CFrame.new(front + Vector3.new(0, 8, 0)) * CFrame.Angles(math.rad(-20), 0, 0),
 		Transparency = 1,
@@ -244,7 +249,7 @@ end
 -- C: barrage of fists
 skills.C = function(player, root, cfg)
 	task.wait(0.06)
-	for _ = 1, cfg.hits do
+	for n = 1, cfg.hits do
 		if not root.Parent then return end
 		local dir = flatLook(root)
 		local side = root.CFrame.RightVector * (math.random() - 0.5) * 3
@@ -256,6 +261,8 @@ skills.C = function(player, root, cfg)
 			Transparency = 1,
 		}):Play()
 		Debris:AddItem(fist, 0.15)
+		fist.Transparency = 0.35
+		if n % 3 == 1 then vfx("WindCone", from, dir, 6, 0.5) end
 		Sounds.Play("Rapid", root)
 		hitArea(player, root.Position + dir * 4.5, 5.5, cfg.damage, function()
 			return dir * 4
@@ -270,23 +277,23 @@ end
 -- V: Titan Fist: gather power, then one huge straight punch that sends a shockwave forward
 skills.V = function(player, root, cfg)
 	Sounds.Play("Charge", root)
-	for k = 1, 3 do -- energy pulling into the fist
-		burst(root.CFrame * CFrame.new(1.2, 0, 0.5), 3.5 - k * 0.8, PALE, 0.3, 0.15)
-		task.wait(0.15)
-	end
+	local arm = player.Character:FindFirstChild("Right Arm") or player.Character:FindFirstChild("RightHand") or root
+	vfx("Charge", arm, 0.45, 1.2) -- energy pulled into the fist
+	task.wait(0.45)
 	if not root.Parent then return end
 	local dir = flatLook(root)
 	lunge(root, dir * 35, 0.1)
 	task.wait(0.06)
 	local origin = root.Position
 	Sounds.Play("Boom", origin + dir * 4)
+	vfx("WindCone", origin, dir, 24, 2)
 	shakeRemote:FireAllClients(origin, 16)
 	GroundFX.Trench(origin - Vector3.new(0, 2.5, 0), dir, 20)
 	-- shockwave rings travelling forward, facing the punch direction
 	for k = 0, 2 do
 		local at = origin + dir * (4 + k * 6)
 		local wave = neon(Vector3.new(0.4, 3, 3), CFrame.lookAt(at, at + dir) * CFrame.Angles(0, math.rad(90), 0), k == 0 and WHITE or PALE, Enum.PartType.Cylinder)
-		wave.Transparency = 0.15 + k * 0.15
+		wave.Transparency = 0.45 + k * 0.15
 		TweenService:Create(wave, TweenInfo.new(0.35 + k * 0.08, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
 			Size = Vector3.new(0.4, 14 + k * 4, 14 + k * 4),
 			CFrame = CFrame.lookAt(at + dir * 6, at + dir * 7) * CFrame.Angles(0, math.rad(90), 0),
@@ -331,6 +338,7 @@ skills.F = function(player, root, cfg)
 	task.wait(0.25)
 	Sounds.Play("Stomp", ground)
 	GroundFX.Crater(ground, 9)
+	vfx("GroundDust", ground, 11, 1.4)
 	ring(ground + Vector3.new(0, 0.3, 0), 4, 48, WHITE, 0.5)
 	ring(ground + Vector3.new(0, 0.6, 0), 2, 30, PALE, 0.35)
 	burst(CFrame.new(ground), 6, WHITE, 3, 0.35)
@@ -360,6 +368,7 @@ local function punch(player, root)
 	local front = root.Position + dir * 3.5
 	lunge(root, dir * (finisher and 26 or 14), 0.08)
 	Sounds.Play(finisher and "HeavySwing" or "Swing", root)
+	vfx("WindCone", root.Position + dir, dir, finisher and 9 or 5, finisher and 1 or 0.55)
 	burst(CFrame.new(front), finisher and 2.6 or 1.5, finisher and PALE or WHITE, 2.2, 0.15)
 	hitArea(player, front, 5, finisher and P.finisherDamage or P.damage, function()
 		return finisher and (dir * 38 + Vector3.new(0, 6, 0)) or dir * 4

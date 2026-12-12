@@ -12,6 +12,11 @@ local remote = ReplicatedStorage:WaitForChild("FistSkill")
 local animRemote = ReplicatedStorage:WaitForChild("FistAnim")
 local Animator = require(ReplicatedStorage:WaitForChild("FistAnimator"))
 require(ReplicatedStorage:WaitForChild("FistSounds")).Preload()
+local FistVFX = require(ReplicatedStorage:WaitForChild("FistVFX"))
+task.spawn(function() -- don't block the UI while waiting for the server's remote
+	local vfxRemote = ReplicatedStorage:WaitForChild("FistVFXEvent", 30)
+	if vfxRemote then vfxRemote.OnClientEvent:Connect(FistVFX.Handle) end
+end)
 
 -- play punch / skill animations for every character (Motor6D poses do not replicate)
 animRemote.OnClientEvent:Connect(function(character, name)
