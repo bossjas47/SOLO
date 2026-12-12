@@ -35,6 +35,7 @@
 - **กระดูก (Motor6D) ชื่อมาตรฐาน R15:** Root, Waist, Neck, Left/RightShoulder, Elbow, Wrist, Hip, Knee, Ankle ใช้กับ Animation Editor ของ Roblox และ FistAnimator ได้เลย
 - กระดูกพิเศษ: `LeftEar` / `RightEar` (หูกระดิก), `SwordGrip` (ขยับดาบแยกจากมือได้)
 - หน้า เสื้อผ้า และรายละเอียดดาบ ติดกับกระดูกด้วย Weld จึงขยับตามกระดูก
+- ภาพ: `docs/design/goblin-views.png` (หน้า, เฉียง, หน้าใกล้, หลัง) และ `docs/design/goblin-bones-pose.png` (ทดลองหมุนกระดูก ยกดาบ ก้าวขา หันหัว กระดิกหู)
 
 ### ตัวละคร
 - ใช้ตัวละคร **R15** ตั้งที่ StarterPlayer → `GameSettingsAvatar = R15` (ค่านี้อยู่ในไฟล์เกม ไม่ได้อยู่ใน repo ต้อง Save ใน RuStudio) หุ่นฝึกก็เป็น R15 ท่าใน FistAnimator ใช้ได้ทั้ง R6 และ R15
