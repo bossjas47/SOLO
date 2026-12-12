@@ -61,7 +61,8 @@ local function fireGradient(parent, rotation)
 end
 
 ---------------------------------------------------------------- panel
-local gui = new("ScreenGui", { Name = "FistSkillUI", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+-- DisplayOrder above Roblox's TouchGui, whose full-screen control frame would otherwise eat taps
+local gui = new("ScreenGui", { Name = "FistSkillUI", ResetOnSpawn = false, DisplayOrder = 50, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 
 local panel = new("Frame", {
 	Name = "Panel", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -10),
@@ -183,8 +184,18 @@ UserInputService.InputBegan:Connect(function(input, gp)
 	if key then use(key) end
 end)
 
+local lastUse = {}
+local function tap(key)
+	-- Activated and InputBegan can both fire for one tap
+	if os.clock() - (lastUse[key] or 0) < 0.15 then return end
+	lastUse[key] = os.clock()
+	use(key)
+end
 for key, r in pairs(rows) do
-	r.row.Activated:Connect(function() use(key) end)
+	r.row.Activated:Connect(function() tap(key) end)
+	r.row.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch then tap(key) end
+	end)
 end
 
 -- server confirms the skill went off: start its cooldown
