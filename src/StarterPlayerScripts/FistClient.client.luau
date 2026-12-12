@@ -66,29 +66,29 @@ local gui = new("ScreenGui", { Name = "FistSkillUI", ResetOnSpawn = false, Displ
 
 local panel = new("Frame", {
 	Name = "Panel", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -10),
-	Size = UDim2.fromOffset(300, 0), AutomaticSize = Enum.AutomaticSize.Y,
+	Size = UDim2.fromOffset(200, 0), AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundColor3 = PANEL, BackgroundTransparency = 0.22,
 }, gui)
 corner(panel, 10)
 stroke(panel, Color3.new(1, 1, 1), 0.9)
-new("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, panel)
-new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
+new("UIPadding", { PaddingTop = UDim.new(0, 7), PaddingBottom = UDim.new(0, 7), PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7) }, panel)
+new("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
 local uiScale = new("UIScale", {}, panel)
 
 -- header
-local head = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 46), LayoutOrder = 0 }, panel)
-text(head, { Text = "FIGHTING STYLE", TextSize = 10, TextColor3 = MUTED, Font = Enum.Font.GothamMedium, Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, 0, 0, 12) })
-local title = text(head, { Text = "FIST", Font = Enum.Font.GothamBlack, TextSize = 30, Position = UDim2.fromOffset(4, 14), Size = UDim2.new(0.6, 0, 0, 32), TextColor3 = Color3.new(1, 1, 1) })
+local head = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22), LayoutOrder = 0 }, panel)
+text(head, { Visible = false, Text = "FIGHTING STYLE", TextSize = 10, TextColor3 = MUTED, Font = Enum.Font.GothamMedium, Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, 0, 0, 12) })
+local title = text(head, { Text = "FIST", Font = Enum.Font.GothamBlack, TextSize = 20, Position = UDim2.fromOffset(2, 0), Size = UDim2.new(0.5, 0, 1, 0), TextColor3 = Color3.new(1, 1, 1) })
 fireGradient(title, 90)
-text(head, { Text = "MASTERY", TextSize = 10, TextColor3 = MUTED, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.new(0.4, 0, 0, 16), Size = UDim2.new(0.6, -4, 0, 12) })
-local masteryLabel = text(head, { Text = "1", TextSize = 14, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.new(0.4, 0, 0, 29), Size = UDim2.new(0.6, -4, 0, 16) })
+text(head, { Text = "MAS.", TextSize = 9, TextColor3 = MUTED, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.new(0.4, 0, 0, 0), Size = UDim2.new(0.6, -34, 1, 0) })
+local masteryLabel = text(head, { Text = "1", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Position = UDim2.new(1, -32, 0, 0), Size = UDim2.new(0, 30, 1, 0) })
 
-local xpBack = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.92, Size = UDim2.new(1, 0, 0, 6), LayoutOrder = 1 }, panel)
+local xpBack = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.92, Size = UDim2.new(1, 0, 0, 4), LayoutOrder = 1 }, panel)
 corner(xpBack, 3)
 local xpFill = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(0, 1) }, xpBack)
 corner(xpFill, 3)
 fireGradient(xpFill, 180)
-new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 4), LayoutOrder = 2 }, panel)
+new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 1), LayoutOrder = 2 }, panel)
 
 -- skill rows
 local rows = {}
@@ -96,23 +96,23 @@ for i, key in ipairs(Config.Order) do
 	local cfg = Config.Skills[key]
 	local row = new("TextButton", {
 		Name = key, Text = "", AutoButtonColor = false, BackgroundColor3 = ROW, BackgroundTransparency = 0.14,
-		Size = UDim2.new(1, 0, 0, 54), LayoutOrder = 10 + i, ClipsDescendants = true,
+		Size = UDim2.new(1, 0, 0, 32), LayoutOrder = 10 + i, ClipsDescendants = true,
 	}, panel)
-	corner(row, 8)
+	corner(row, 6)
 	local rowStroke = stroke(row, Color3.new(1, 1, 1), 0.9)
 
 	local fill = new("Frame", { Name = "Cooldown", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), ZIndex = 2, Visible = false }, row)
 	new("Frame", { BackgroundColor3 = FIRE, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 2, 1, 0), ZIndex = 2 }, fill)
 
-	local keyBox = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Position = UDim2.new(0, 6, 0.5, -19), Size = UDim2.fromOffset(38, 38), ZIndex = 3 }, row)
-	corner(keyBox, 7)
+	local keyBox = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Position = UDim2.new(0, 4, 0.5, -12), Size = UDim2.fromOffset(24, 24), ZIndex = 3 }, row)
+	corner(keyBox, 5)
 	local keyGrad = fireGradient(keyBox, 90)
-	local keyLabel = text(keyBox, { Text = key, Font = Enum.Font.Code, TextSize = 20, TextColor3 = Color3.fromRGB(26, 18, 12), TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 4 })
+	local keyLabel = text(keyBox, { Text = key, Font = Enum.Font.Code, TextSize = 15, TextColor3 = Color3.fromRGB(26, 18, 12), TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 4 })
 
-	local name = text(row, { Text = cfg.name, TextSize = 15, Position = UDim2.fromOffset(54, 9), Size = UDim2.new(1, -130, 0, 18), ZIndex = 3, TextTruncate = Enum.TextTruncate.AtEnd })
-	local meta = text(row, { Text = cfg.desc .. " · " .. cfg.cooldown .. "s", Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = MUTED, Position = UDim2.fromOffset(54, 29), Size = UDim2.new(1, -130, 0, 14), ZIndex = 3, TextTruncate = Enum.TextTruncate.AtEnd })
-	local tag = text(row, { Text = "Mas. " .. cfg.mastery, TextSize = 11, TextColor3 = MUTED, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(70, 16), ZIndex = 3 })
-	local secs = text(row, { Text = "", Font = Enum.Font.Code, TextSize = 17, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(70, 18), ZIndex = 3, Visible = false })
+	local name = text(row, { Text = cfg.name, TextSize = 13, Position = UDim2.fromOffset(34, 0), Size = UDim2.new(1, -82, 1, 0), ZIndex = 3, TextTruncate = Enum.TextTruncate.AtEnd })
+	local meta = text(row, { Visible = false, Text = cfg.desc .. " · " .. cfg.cooldown .. "s", Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = MUTED, Position = UDim2.fromOffset(54, 29), Size = UDim2.new(1, -130, 0, 14), ZIndex = 3, TextTruncate = Enum.TextTruncate.AtEnd })
+	local tag = text(row, { Text = "Mas. " .. cfg.mastery, TextSize = 10, TextColor3 = MUTED, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(46, 14), ZIndex = 3 })
+	local secs = text(row, { Text = "", Font = Enum.Font.Code, TextSize = 14, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), Size = UDim2.fromOffset(46, 16), ZIndex = 3, Visible = false })
 
 	rows[key] = {
 		row = row, stroke = rowStroke, fill = fill, keyBox = keyBox, keyGrad = keyGrad, keyLabel = keyLabel,
@@ -248,7 +248,7 @@ end)
 -- shrink on small screens (phones)
 local function fit()
 	local vp = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min(vp.X / 1280, vp.Y / 720) * 1.1, 0.6, 1)
+	uiScale.Scale = math.clamp(math.min(vp.X / 1280, vp.Y / 720) * 1.1, 0.75, 1)
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 fit()
