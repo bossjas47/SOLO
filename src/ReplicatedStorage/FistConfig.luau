@@ -1,6 +1,9 @@
 -- FistConfig: the Fist fighting style's skills, shared by server and client
 local FistConfig = {}
 
+-- the hotbar Tool that must be equipped before any skill can be used
+FistConfig.ToolName = "Fist"
+
 FistConfig.Order = { "Z", "X", "C", "V", "F" }
 
 FistConfig.Skills = {

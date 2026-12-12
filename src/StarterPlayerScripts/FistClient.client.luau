@@ -169,7 +169,27 @@ local function aimPoint()
 	return root and root.Position + root.CFrame.LookVector * 40
 end
 
+---------------------------------------------------------------- equip state
+local equipped = false
+local function setEquipped(on)
+	equipped = on
+	panel.Visible = on
+end
+local function watchCharacter(character)
+	setEquipped(character:FindFirstChild(Config.ToolName) ~= nil)
+	character.ChildAdded:Connect(function(child)
+		if child:IsA("Tool") and child.Name == Config.ToolName then setEquipped(true) end
+	end)
+	character.ChildRemoved:Connect(function(child)
+		if child:IsA("Tool") and child.Name == Config.ToolName then setEquipped(false) end
+	end)
+end
+setEquipped(false)
+if player.Character then watchCharacter(player.Character) end
+player.CharacterAdded:Connect(watchCharacter)
+
 local function use(key)
+	if not equipped then return end
 	local r = rows[key]
 	local cfg = Config.Skills[key]
 	if not r then return end

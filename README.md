@@ -33,6 +33,7 @@
 - `src/ReplicatedStorage/FistConfig.luau`: ข้อมูลสกิล (ชื่อ คูลดาวน์ Mastery ที่ต้องมี และดาเมจ) แก้ตัวเลขที่ไฟล์นี้ได้
 - `src/ServerScriptService/FistCombat.server.luau`: ตรวจคูลดาวน์และ Mastery, ฮิตบ็อกซ์, ดาเมจ, กระเด็น, เอฟเฟกต์, XP และหุ่นฝึก 3 ตัว
 - `src/StarterPlayerScripts/FistClient.client.luau`: แผงสกิลมุมขวาล่าง กดปุ่ม Z X C V F หรือแตะแถวบนจอสัมผัส
+- ผู้เล่นทุกคนได้ Tool ชื่อ **Fist** ในแถบเครื่องมือตรงกลางล่างจอ ต้องถือ Fist ก่อน แผงสกิลถึงจะแสดงและใช้สกิลได้ (เซิร์ฟเวอร์ตรวจซ้ำด้วย) เปลี่ยนชื่อได้ที่ `ToolName` ใน FistConfig
 - ภาพดีไซน์: `docs/design/fist-skill-ui.png`
 
 | ปุ่ม | ท่า | Mastery | คูลดาวน์ | ดาเมจ |

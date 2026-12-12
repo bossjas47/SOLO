@@ -27,12 +27,35 @@ local EMBER = Color3.fromRGB(200, 50, 30)
 
 local cooldowns = {} -- [player][key] = time when ready
 
----------------------------------------------------------------- players & mastery
-Players.PlayerAdded:Connect(function(player)
+---------------------------------------------------------------- players, mastery & the Fist tool
+-- A handle-less Tool in the hotbar: equip it to show the skill panel and use skills
+local function giveTool(player)
+	local backpack = player:WaitForChild("Backpack")
+	local character = player.Character
+	if backpack:FindFirstChild(Config.ToolName) or (character and character:FindFirstChild(Config.ToolName)) then
+		return
+	end
+	local tool = Instance.new("Tool")
+	tool.Name = Config.ToolName
+	tool.ToolTip = "Fist fighting style"
+	tool.RequiresHandle = false
+	tool.CanBeDropped = false
+	tool.Parent = backpack
+end
+
+local function onPlayer(player)
 	player:SetAttribute("FistMastery", RunService:IsStudio() and Config.StudioMastery or Config.StartMastery)
 	player:SetAttribute("FistXP", 0)
 	cooldowns[player] = {}
-end)
+	player.CharacterAdded:Connect(function()
+		task.defer(giveTool, player)
+	end)
+	if player.Character then giveTool(player) end
+end
+Players.PlayerAdded:Connect(onPlayer)
+for _, player in ipairs(Players:GetPlayers()) do
+	if not cooldowns[player] then onPlayer(player) end
+end
 Players.PlayerRemoving:Connect(function(player)
 	cooldowns[player] = nil
 end)
@@ -279,6 +302,8 @@ remote.OnServerEvent:Connect(function(player, key, target)
 	local root = rootOf(character)
 	local hum = character and character:FindFirstChildOfClass("Humanoid")
 	if not root or not hum or hum.Health <= 0 then return end
+	-- skills only work while the Fist tool is equipped (held tools are parented to the character)
+	if not character:FindFirstChild(Config.ToolName) then return end
 	local now = os.clock()
 	-- a skill or punch already in progress blocks new ones briefly
 	if (cds.busy or 0) > now then return end
