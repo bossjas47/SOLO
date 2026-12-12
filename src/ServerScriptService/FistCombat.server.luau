@@ -8,6 +8,7 @@ local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("FistConfig"))
 local FireStrike = require(ReplicatedStorage:WaitForChild("FireStrike"))
+local Sounds = require(ReplicatedStorage:WaitForChild("FistSounds"))
 
 local remote = ReplicatedStorage:FindFirstChild("FistSkill") or Instance.new("RemoteEvent")
 remote.Name = "FistSkill"
@@ -146,7 +147,7 @@ end
 
 -- Damages every humanoid (except the attacker) within `radius` of `pos`.
 -- knock(targetRoot) returns the velocity to give each target, or nil.
-local function hitArea(player, pos, radius, damage, knock)
+local function hitArea(player, pos, radius, damage, knock, sound)
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { player.Character, fx }
@@ -165,6 +166,7 @@ local function hitArea(player, pos, radius, damage, knock)
 				if v then root.AssemblyLinearVelocity = v end
 			end
 			burst(CFrame.new(root and root.Position or pos), 2, GOLD, 2.2, 0.2)
+			Sounds.Play(sound or "Hit", root or pos)
 		end
 	end
 	if hits > 0 then
@@ -201,13 +203,14 @@ local skills = {}
 skills.Z = function(player, root, cfg)
 	local dir = flatLook(root)
 	lunge(root, dir * 70, 0.18)
+	Sounds.Play("HeavySwing", root)
 	burst(root.CFrame * CFrame.new(0, 0, -2), 2.5, FIRE, 2, 0.2)
 	task.wait(0.16)
 	local front = root.Position + dir * 4
 	burst(CFrame.new(front), 3, GOLD, 2.8, 0.25)
 	hitArea(player, front, 6, cfg.damage, function(t)
 		return (t.Position - root.Position).Unit * 45 + Vector3.new(0, 15, 0)
-	end)
+	end, "HeavyHit")
 end
 
 -- X: uppercut that launches enemies upward
@@ -216,6 +219,7 @@ skills.X = function(player, root, cfg)
 	local dir = flatLook(root)
 	local front = root.Position + dir * 4
 	lunge(root, dir * 25 + Vector3.new(0, 45, 0), 0.2)
+	Sounds.Play("Uppercut", root)
 	local arc = neon(Vector3.new(1, 8, 2), CFrame.new(front) * CFrame.Angles(math.rad(-20), 0, 0), FIRE)
 	arc.Transparency = 0.2
 	TweenService:Create(arc, TweenInfo.new(0.3), {
@@ -226,7 +230,7 @@ skills.X = function(player, root, cfg)
 	burst(CFrame.new(front), 4, GOLD, 2.5, 0.3)
 	hitArea(player, front, 7, cfg.damage, function()
 		return dir * 10 + Vector3.new(0, 85, 0)
-	end)
+	end, "HeavyHit")
 end
 
 -- C: barrage of fists
@@ -244,6 +248,7 @@ skills.C = function(player, root, cfg)
 			Transparency = 1,
 		}):Play()
 		Debris:AddItem(fist, 0.15)
+		Sounds.Play("Rapid", root)
 		hitArea(player, root.Position + dir * 4.5, 5.5, cfg.damage, function()
 			return dir * 8
 		end)
@@ -251,6 +256,7 @@ skills.C = function(player, root, cfg)
 	end
 	local dir = flatLook(root)
 	burst(CFrame.new(root.Position + dir * 5), 4, GOLD, 3, 0.3)
+	Sounds.Play("HeavyHit", root.Position + dir * 5)
 end
 
 -- V: call a fire meteor onto the target point
@@ -270,13 +276,15 @@ skills.V = function(player, root, cfg, target)
 	if hit then target = hit.Position end
 
 	burst(CFrame.new(root.Position + Vector3.new(0, 4, 0)), 3, FIRE, 3, 0.4)
+	Sounds.Play("Charge", root)
 	task.wait(0.55) -- fist raised to the sky, then the strike
 	FireStrike.Meteor(target, function(pos)
+		Sounds.Play("Boom", pos)
 		hitArea(player, pos, 20, cfg.damage, function(t)
 			local away = t.Position - pos
 			away = Vector3.new(away.X, 0, away.Z)
 			return (away.Magnitude > 0 and away.Unit or Vector3.zero) * 60 + Vector3.new(0, 50, 0)
-		end)
+		end, "HeavyHit")
 	end)
 end
 
@@ -286,6 +294,7 @@ skills.F = function(player, root, cfg)
 	local ground = root.Position - Vector3.new(0, hum and (hum.HipHeight + root.Size.Y / 2) or 3, 0)
 	lunge(root, Vector3.new(0, 30, 0), 0.12)
 	task.wait(0.25)
+	Sounds.Play("Stomp", ground)
 	ring(ground + Vector3.new(0, 0.3, 0), 4, 48, FIRE, 0.5)
 	ring(ground + Vector3.new(0, 0.6, 0), 2, 30, GOLD, 0.35)
 	burst(CFrame.new(ground), 6, FIRE, 3, 0.35)
@@ -293,7 +302,7 @@ skills.F = function(player, root, cfg)
 		local away = t.Position - ground
 		away = Vector3.new(away.X, 0, away.Z)
 		return (away.Magnitude > 0 and away.Unit or Vector3.zero) * 70 + Vector3.new(0, 45, 0)
-	end)
+	end, "HeavyHit")
 end
 
 ---------------------------------------------------------------- requests
@@ -313,10 +322,11 @@ local function punch(player, root)
 	local dir = flatLook(root)
 	local front = root.Position + dir * 3.5
 	lunge(root, dir * (finisher and 26 or 14), 0.08)
+	Sounds.Play(finisher and "HeavySwing" or "Swing", root)
 	burst(CFrame.new(front), finisher and 2.6 or 1.5, finisher and GOLD or FIRE, 2.2, 0.15)
 	hitArea(player, front, 5, finisher and P.finisherDamage or P.damage, function()
 		return finisher and (dir * 45 + Vector3.new(0, 25, 0)) or dir * 6
-	end)
+	end, finisher and "HeavyHit" or "Hit")
 	return finisher
 end
 

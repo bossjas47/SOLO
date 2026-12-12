@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage:WaitForChild("FistConfig"))
 local remote = ReplicatedStorage:WaitForChild("FistSkill")
 local animRemote = ReplicatedStorage:WaitForChild("FistAnim")
 local Animator = require(ReplicatedStorage:WaitForChild("FistAnimator"))
+require(ReplicatedStorage:WaitForChild("FistSounds")).Preload()
 
 -- play punch / skill animations for every character (Motor6D poses do not replicate)
 animRemote.OnClientEvent:Connect(function(character, name)
