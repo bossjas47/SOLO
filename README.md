@@ -30,6 +30,12 @@
 - `src/ServerScriptService/Forest.server.luau`: ถ้าในแมพยังไม่มี `workspace.Forest` จะสร้างให้ตอนเริ่มเกม (ทยอยสร้างทีละนิด ไม่ค้าง) ถ้า Save แมพไว้พร้อมป่าแล้วจะไม่สร้างซ้ำ
 - ใบไม้ชนไม่ได้ (เดินทะลุ/สกิลไม่ติด) ลำต้นชนได้ ใบไม้ทรงรีใช้ Block + SpecialMesh Sphere เพราะ Part ทรง Ball จะกลมเสมอ
 
+### ก็อบลิน (Goblin)
+- `src/ServerScriptService/GoblinBuilder.luau`: โมเดลก็อบลินหน้าเจ้าเล่ห์ถือดาบสั้น สร้างจากพาร์ต `GoblinBuilder.Build(CFrame)` ได้ Model ชื่อ `Goblin` พร้อม Humanoid
+- **กระดูก (Motor6D) ชื่อมาตรฐาน R15:** Root, Waist, Neck, Left/RightShoulder, Elbow, Wrist, Hip, Knee, Ankle ใช้กับ Animation Editor ของ Roblox และ FistAnimator ได้เลย
+- กระดูกพิเศษ: `LeftEar` / `RightEar` (หูกระดิก), `SwordGrip` (ขยับดาบแยกจากมือได้)
+- หน้า เสื้อผ้า และรายละเอียดดาบ ติดกับกระดูกด้วย Weld จึงขยับตามกระดูก
+
 ### ตัวละคร
 - ใช้ตัวละคร **R15** ตั้งที่ StarterPlayer → `GameSettingsAvatar = R15` (ค่านี้อยู่ในไฟล์เกม ไม่ได้อยู่ใน repo ต้อง Save ใน RuStudio) หุ่นฝึกก็เป็น R15 ท่าใน FistAnimator ใช้ได้ทั้ง R6 และ R15
 - `src/StarterPlayerScripts/NoJump.client.luau`: ปิดการกระโดด และซ่อนปุ่มกระโดดบนจอสัมผัส
