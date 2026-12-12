@@ -37,6 +37,14 @@
 - หน้า เสื้อผ้า และรายละเอียดดาบ ติดกับกระดูกด้วย Weld จึงขยับตามกระดูก
 - ภาพ: `docs/design/goblin-views.png` (หน้า, เฉียง, หน้าใกล้, หลัง) และ `docs/design/goblin-bones-pose.png` (ทดลองหมุนกระดูก ยกดาบ ก้าวขา หันหัว กระดิกหู)
 
+### ก็อบลินจาก Blender (FBX)
+- `assets/goblin/goblin.fbx`: ก็อบลินเป็น mesh ผิวเนื้อเดียว (หลอมรูปทรงด้วย voxel remesh, ปากแกะเป็นร่อง) สูง ~5.6 stud ใส่กระดูกแบบ R15 แล้ว (19 กระดูก รวม `LeftEar`, `RightEar`, `Sword`) ผิวผูกกับกระดูกแบบนุ่ม (skinning)
+- แยกเป็น 15 ชิ้นตามวัสดุ (`Goblin_Skin`, `Goblin_Leather`, `Goblin_Iron` ...) ตัวผิวมี 16k สามเหลี่ยม (ต่ำกว่าลิมิต 20k ของ Roblox)
+- `assets/goblin/goblin.blend`: ไฟล์ Blender เปิดแก้ต่อได้
+- สร้างใหม่: `blender -b -P tools/blender/goblin_build.py -- <โฟลเดอร์>` และเรนเดอร์ภาพ `blender -b <โฟลเดอร์>/goblin.blend -P tools/blender/goblin_render.py -- <โฟลเดอร์>`
+- ภาพ: `docs/design/goblin-blender.png`, `docs/design/goblin-blender-face.png`
+- นำเข้า Roblox: 3D Importer → เลือกไฟล์ FBX → Rig type R15 (หน่วย 1 = 1 stud) สีแต่ละชิ้นตั้งที่ MeshPart.Color ได้
+
 ### ตัวละคร
 - ใช้ตัวละคร **R15** ตั้งที่ StarterPlayer → `GameSettingsAvatar = R15` (ค่านี้อยู่ในไฟล์เกม ไม่ได้อยู่ใน repo ต้อง Save ใน RuStudio) หุ่นฝึกก็เป็น R15 ท่าใน FistAnimator ใช้ได้ทั้ง R6 และ R15
 - `src/StarterPlayerScripts/NoJump.client.luau`: ปิดการกระโดด และซ่อนปุ่มกระโดดบนจอสัมผัส
