@@ -74,13 +74,13 @@ do
 	A.C = keys
 end
 
--- V: Meteor Fist — raise the right fist to the sky, then point it at the target
+-- V: Titan Fist — pull the right fist back to charge, then one huge straight punch
 A.V = {
-	K(0.15, { Root = V(4, 0), RA = V(172, 0, 0), LA = V(10, 0, -20), Head = V(-25) }),
-	K(0.5, { Root = V(4, 0), RA = V(176, 0, 0), LA = V(10, 0, -22), Head = V(-30) }),
-	K(0.62, { Root = V(-10, 15), RA = V(95, 0, -4), LA = V(-15, 0, -18), RL = V(-18), LL = V(22), Head = V(5, -15) }),
-	K(0.95, { Root = V(-10, 15), RA = V(95, 0, -4), LA = V(-15, 0, -18), RL = V(-18), LL = V(22), Head = V(5, -15) }),
-	K(1.15, {}),
+	K(0.15, { Root = V(-4, -38), RA = V(-35, 0, 18), LA = V(85, 0, -6), RL = V(-6), LL = V(10), Head = V(0, 30) }),
+	K(0.45, { Root = V(-2, -42), RA = V(-45, 0, 20), LA = V(88, 0, -6), RL = V(-8), LL = V(12), Head = V(0, 34) }),
+	K(0.55, { Root = V(-18, 32), RA = V(100, 0, -4), LA = V(5, 0, -20), RL = V(-32), LL = V(36), Head = V(6, -26) }),
+	K(0.9, { Root = V(-18, 32), RA = V(100, 0, -4), LA = V(5, 0, -20), RL = V(-32), LL = V(36), Head = V(6, -26) }),
+	K(1.1, {}),
 }
 
 -- F: Quake Stomp — hop with arms up, then slam down with arms thrown out

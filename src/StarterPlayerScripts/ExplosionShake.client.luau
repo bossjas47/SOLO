@@ -1,4 +1,4 @@
--- ExplosionShake: shakes the camera when a FireStrike explosion goes off nearby
+-- ExplosionShake: shakes the camera when a heavy impact (Titan Fist, Quake Stomp) lands nearby
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 

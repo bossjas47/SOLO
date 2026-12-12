@@ -10,7 +10,7 @@ FistConfig.Skills = {
 	Z = { name = "Iron Jab", desc = "Quick dash punch", cooldown = 2, mastery = 1, damage = 15 },
 	X = { name = "Rising Uppercut", desc = "Launches enemy", cooldown = 6, mastery = 50, damage = 25 },
 	C = { name = "Hundred Fists", desc = "Rapid barrage", cooldown = 10, mastery = 100, damage = 4, hits = 12 },
-	V = { name = "Meteor Fist", desc = "Fire meteor from the sky", cooldown = 18, mastery = 200, damage = 60, range = 140 },
+	V = { name = "Titan Fist", desc = "Charged shockwave punch", cooldown = 18, mastery = 200, damage = 60 },
 	F = { name = "Quake Stomp", desc = "Shockwave around you", cooldown = 14, mastery = 300, damage = 35 },
 }
 

@@ -7,8 +7,11 @@ local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("FistConfig"))
-local FireStrike = require(ReplicatedStorage:WaitForChild("FireStrike"))
 local Sounds = require(ReplicatedStorage:WaitForChild("FistSounds"))
+
+local shakeRemote = ReplicatedStorage:FindFirstChild("ExplosionShake") or Instance.new("RemoteEvent")
+shakeRemote.Name = "ExplosionShake"
+shakeRemote.Parent = ReplicatedStorage
 
 local remote = ReplicatedStorage:FindFirstChild("FistSkill") or Instance.new("RemoteEvent")
 remote.Name = "FistSkill"
@@ -22,8 +25,9 @@ local fx = workspace:FindFirstChild("FistFX") or Instance.new("Folder")
 fx.Name = "FistFX"
 fx.Parent = workspace
 
-local FIRE = Color3.fromRGB(255, 122, 26)
-local GOLD = Color3.fromRGB(255, 194, 61)
+-- physical (body) style: plain white impact effects, no elements
+local WHITE = Color3.fromRGB(255, 255, 255)
+local PALE = Color3.fromRGB(214, 224, 240)
 local EMBER = Color3.fromRGB(200, 50, 30)
 
 local cooldowns = {} -- [player][key] = time when ready
@@ -130,7 +134,7 @@ local function damageNumber(model, amount)
 	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
 	label.Text = tostring(amount)
-	label.TextColor3 = GOLD
+	label.TextColor3 = PALE
 	label.TextStrokeTransparency = 0.2
 	label.TextStrokeColor3 = EMBER
 	label.Parent = gui
@@ -143,6 +147,21 @@ local function damageNumber(model, amount)
 		TextStrokeTransparency = 1,
 	}):Play()
 	Debris:AddItem(gui, 0.85)
+end
+
+-- Push a root (attacker or target) along `velocity` for `time` seconds.
+-- Uses a bounded force: an unlimited MaxForce can stall the physics solver.
+local function lunge(root, velocity, time)
+	local att = Instance.new("Attachment")
+	att.Parent = root
+	local lv = Instance.new("LinearVelocity")
+	lv.Attachment0 = att
+	lv.MaxForce = root.AssemblyMass * 4000
+	lv.VectorVelocity = velocity
+	lv.RelativeTo = Enum.ActuatorRelativeTo.World
+	lv.Parent = root
+	Debris:AddItem(lv, time)
+	Debris:AddItem(att, time)
 end
 
 -- Damages every humanoid (except the attacker) within `radius` of `pos`.
@@ -163,9 +182,13 @@ local function hitArea(player, pos, radius, damage, knock, sound)
 			local root = rootOf(model)
 			if root and knock then
 				local v = knock(root)
-				if v then root.AssemblyLinearVelocity = v end
+				if v then
+					-- hold the push briefly so ground friction can't cancel it, then let it fly
+					root.AssemblyLinearVelocity = v
+					lunge(root, v, 0.1)
+				end
 			end
-			burst(CFrame.new(root and root.Position or pos), 2, GOLD, 2.2, 0.2)
+			burst(CFrame.new(root and root.Position or pos), 2, PALE, 2.2, 0.2)
 			Sounds.Play(sound or "Hit", root or pos)
 		end
 	end
@@ -173,21 +196,6 @@ local function hitArea(player, pos, radius, damage, knock, sound)
 		addXP(player, Config.XPPerHit * hits)
 	end
 	return hits
-end
-
--- Push the attacker's root along `velocity` for `time` seconds.
--- Uses a bounded force: an unlimited MaxForce can stall the physics solver.
-local function lunge(root, velocity, time)
-	local att = Instance.new("Attachment")
-	att.Parent = root
-	local lv = Instance.new("LinearVelocity")
-	lv.Attachment0 = att
-	lv.MaxForce = root.AssemblyMass * 4000
-	lv.VectorVelocity = velocity
-	lv.RelativeTo = Enum.ActuatorRelativeTo.World
-	lv.Parent = root
-	Debris:AddItem(lv, time)
-	Debris:AddItem(att, time)
 end
 
 local function flatLook(root)
@@ -202,14 +210,14 @@ local skills = {}
 -- Z: dash forward and punch
 skills.Z = function(player, root, cfg)
 	local dir = flatLook(root)
-	lunge(root, dir * 70, 0.18)
+	lunge(root, dir * 40, 0.12)
 	Sounds.Play("HeavySwing", root)
-	burst(root.CFrame * CFrame.new(0, 0, -2), 2.5, FIRE, 2, 0.2)
+	burst(root.CFrame * CFrame.new(0, 0, -2), 2.5, WHITE, 2, 0.2)
 	task.wait(0.16)
 	local front = root.Position + dir * 4
-	burst(CFrame.new(front), 3, GOLD, 2.8, 0.25)
+	burst(CFrame.new(front), 3, PALE, 2.8, 0.25)
 	hitArea(player, front, 6, cfg.damage, function(t)
-		return (t.Position - root.Position).Unit * 45 + Vector3.new(0, 15, 0)
+		return dir * 16
 	end, "HeavyHit")
 end
 
@@ -218,18 +226,17 @@ skills.X = function(player, root, cfg)
 	task.wait(0.14) -- crouch wind-up
 	local dir = flatLook(root)
 	local front = root.Position + dir * 4
-	lunge(root, dir * 25 + Vector3.new(0, 45, 0), 0.2)
 	Sounds.Play("Uppercut", root)
-	local arc = neon(Vector3.new(1, 8, 2), CFrame.new(front) * CFrame.Angles(math.rad(-20), 0, 0), FIRE)
+	local arc = neon(Vector3.new(1, 8, 2), CFrame.new(front) * CFrame.Angles(math.rad(-20), 0, 0), WHITE)
 	arc.Transparency = 0.2
 	TweenService:Create(arc, TweenInfo.new(0.3), {
 		CFrame = CFrame.new(front + Vector3.new(0, 8, 0)) * CFrame.Angles(math.rad(-20), 0, 0),
 		Transparency = 1,
 	}):Play()
 	Debris:AddItem(arc, 0.35)
-	burst(CFrame.new(front), 4, GOLD, 2.5, 0.3)
+	burst(CFrame.new(front), 4, PALE, 2.5, 0.3)
 	hitArea(player, front, 7, cfg.damage, function()
-		return dir * 10 + Vector3.new(0, 85, 0)
+		return dir * 8 + Vector3.new(0, 30, 0)
 	end, "HeavyHit")
 end
 
@@ -242,7 +249,7 @@ skills.C = function(player, root, cfg)
 		local side = root.CFrame.RightVector * (math.random() - 0.5) * 3
 		local up = Vector3.new(0, (math.random() - 0.5) * 2.5, 0)
 		local from = root.Position + dir * 1.5 + side + up
-		local fist = neon(Vector3.new(1.4, 1.4, 1.8), CFrame.lookAt(from, from + dir), FIRE)
+		local fist = neon(Vector3.new(1.4, 1.4, 1.8), CFrame.lookAt(from, from + dir), WHITE)
 		TweenService:Create(fist, TweenInfo.new(0.12), {
 			CFrame = CFrame.lookAt(from + dir * 5, from + dir * 6),
 			Transparency = 1,
@@ -250,58 +257,85 @@ skills.C = function(player, root, cfg)
 		Debris:AddItem(fist, 0.15)
 		Sounds.Play("Rapid", root)
 		hitArea(player, root.Position + dir * 4.5, 5.5, cfg.damage, function()
-			return dir * 8
+			return dir * 4
 		end)
 		task.wait(0.08)
 	end
 	local dir = flatLook(root)
-	burst(CFrame.new(root.Position + dir * 5), 4, GOLD, 3, 0.3)
+	burst(CFrame.new(root.Position + dir * 5), 4, PALE, 3, 0.3)
 	Sounds.Play("HeavyHit", root.Position + dir * 5)
 end
 
--- V: call a fire meteor onto the target point
-skills.V = function(player, root, cfg, target)
-	if typeof(target) ~= "Vector3" then
-		target = root.Position + flatLook(root) * 40
+-- V: Titan Fist: gather power, then one huge straight punch that sends a shockwave forward
+skills.V = function(player, root, cfg)
+	Sounds.Play("Charge", root)
+	for k = 1, 3 do -- energy pulling into the fist
+		burst(root.CFrame * CFrame.new(1.2, 0, 0.5), 3.5 - k * 0.8, PALE, 0.3, 0.15)
+		task.wait(0.15)
 	end
-	local offset = target - root.Position
-	if offset.Magnitude > cfg.range then
-		target = root.Position + offset.Unit * cfg.range
+	if not root.Parent then return end
+	local dir = flatLook(root)
+	lunge(root, dir * 35, 0.1)
+	task.wait(0.06)
+	local origin = root.Position
+	Sounds.Play("Boom", origin + dir * 4)
+	shakeRemote:FireAllClients(origin, 16)
+	-- shockwave rings travelling forward, facing the punch direction
+	for k = 0, 2 do
+		local at = origin + dir * (4 + k * 6)
+		local wave = neon(Vector3.new(0.4, 3, 3), CFrame.lookAt(at, at + dir) * CFrame.Angles(0, math.rad(90), 0), k == 0 and WHITE or PALE, Enum.PartType.Cylinder)
+		wave.Transparency = 0.15 + k * 0.15
+		TweenService:Create(wave, TweenInfo.new(0.35 + k * 0.08, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+			Size = Vector3.new(0.4, 14 + k * 4, 14 + k * 4),
+			CFrame = CFrame.lookAt(at + dir * 6, at + dir * 7) * CFrame.Angles(0, math.rad(90), 0),
+			Transparency = 1,
+		}):Play()
+		Debris:AddItem(wave, 0.5 + k * 0.08)
 	end
-	-- snap to the ground
-	local params = RaycastParams.new()
+	local beam = neon(Vector3.new(2.5, 2.5, 4), CFrame.lookAt(origin + dir * 4, origin + dir * 5), WHITE)
+	TweenService:Create(beam, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.new(0.3, 0.3, 26),
+		CFrame = CFrame.lookAt(origin + dir * 16, origin + dir * 17),
+		Transparency = 1,
+	}):Play()
+	Debris:AddItem(beam, 0.35)
+	burst(CFrame.new(origin + dir * 4), 4, WHITE, 2.8, 0.3)
+	-- one hit per target along the line in front
+	local hitSet = {}
+	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { player.Character, fx }
-	local hit = workspace:Raycast(target + Vector3.new(0, 200, 0), Vector3.new(0, -400, 0), params)
-	if hit then target = hit.Position end
-
-	burst(CFrame.new(root.Position + Vector3.new(0, 4, 0)), 3, FIRE, 3, 0.4)
-	Sounds.Play("Charge", root)
-	task.wait(0.55) -- fist raised to the sky, then the strike
-	FireStrike.Meteor(target, function(pos)
-		Sounds.Play("Boom", pos)
-		hitArea(player, pos, 20, cfg.damage, function(t)
-			local away = t.Position - pos
-			away = Vector3.new(away.X, 0, away.Z)
-			return (away.Magnitude > 0 and away.Unit or Vector3.zero) * 60 + Vector3.new(0, 50, 0)
-		end, "HeavyHit")
-	end)
+	for _, d in ipairs({ 4, 10, 16 }) do
+		for _, part in ipairs(workspace:GetPartBoundsInRadius(origin + dir * d, 6, params)) do
+			local m = part:FindFirstAncestorOfClass("Model")
+			if m then hitSet[m] = true end
+		end
+	end
+	for m in pairs(hitSet) do
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		local mr = rootOf(m)
+		if hum and mr and hum.Health > 0 then
+			hitArea(player, mr.Position, 0.5, cfg.damage, function()
+				return dir * 70 + Vector3.new(0, 10, 0)
+			end, "HeavyHit")
+		end
+	end
 end
 
 -- F: stomp that sends a shockwave around the player
 skills.F = function(player, root, cfg)
 	local hum = player.Character:FindFirstChildOfClass("Humanoid")
 	local ground = root.Position - Vector3.new(0, hum and (hum.HipHeight + root.Size.Y / 2) or 3, 0)
-	lunge(root, Vector3.new(0, 30, 0), 0.12)
 	task.wait(0.25)
 	Sounds.Play("Stomp", ground)
-	ring(ground + Vector3.new(0, 0.3, 0), 4, 48, FIRE, 0.5)
-	ring(ground + Vector3.new(0, 0.6, 0), 2, 30, GOLD, 0.35)
-	burst(CFrame.new(ground), 6, FIRE, 3, 0.35)
+	ring(ground + Vector3.new(0, 0.3, 0), 4, 48, WHITE, 0.5)
+	ring(ground + Vector3.new(0, 0.6, 0), 2, 30, PALE, 0.35)
+	burst(CFrame.new(ground), 6, WHITE, 3, 0.35)
+	shakeRemote:FireAllClients(ground, 14)
 	hitArea(player, ground, 22, cfg.damage, function(t)
 		local away = t.Position - ground
 		away = Vector3.new(away.X, 0, away.Z)
-		return (away.Magnitude > 0 and away.Unit or Vector3.zero) * 70 + Vector3.new(0, 45, 0)
+		return (away.Magnitude > 0 and away.Unit or Vector3.zero) * 45 + Vector3.new(0, 12, 0)
 	end, "HeavyHit")
 end
 
@@ -323,9 +357,9 @@ local function punch(player, root)
 	local front = root.Position + dir * 3.5
 	lunge(root, dir * (finisher and 26 or 14), 0.08)
 	Sounds.Play(finisher and "HeavySwing" or "Swing", root)
-	burst(CFrame.new(front), finisher and 2.6 or 1.5, finisher and GOLD or FIRE, 2.2, 0.15)
+	burst(CFrame.new(front), finisher and 2.6 or 1.5, finisher and PALE or WHITE, 2.2, 0.15)
 	hitArea(player, front, 5, finisher and P.finisherDamage or P.damage, function()
-		return finisher and (dir * 45 + Vector3.new(0, 25, 0)) or dir * 6
+		return finisher and (dir * 38 + Vector3.new(0, 6, 0)) or dir * 4
 	end, finisher and "HeavyHit" or "Hit")
 	return finisher
 end
