@@ -38,16 +38,20 @@
 - ภาพ: `docs/design/goblin-views.png` (หน้า, เฉียง, หน้าใกล้, หลัง) และ `docs/design/goblin-bones-pose.png` (ทดลองหมุนกระดูก ยกดาบ ก้าวขา หันหัว กระดิกหู)
 
 ### ก็อบลินจาก Blender (FBX)
-- `assets/goblin/goblin.fbx`: ก็อบลินเป็น mesh ผิวเนื้อเดียว (หลอมรูปทรงด้วย voxel remesh, ปากแกะเป็นร่อง) สูง ~5.6 stud ใส่กระดูกแบบ R15 แล้ว (19 กระดูก รวม `LeftEar`, `RightEar`, `Sword`) ผิวผูกกับกระดูกแบบนุ่ม (skinning)
-- แยกเป็น 15 ชิ้นตามวัสดุ (`Goblin_Skin`, `Goblin_Leather`, `Goblin_Iron` ...) ตัวผิวมี 16k สามเหลี่ยม (ต่ำกว่าลิมิต 20k ของ Roblox)
-- `assets/goblin/goblin.blend`: ไฟล์ Blender เปิดแก้ต่อได้
-- สร้างใหม่: `blender -b -P tools/blender/goblin_build.py -- <โฟลเดอร์>` และเรนเดอร์ภาพ `blender -b <โฟลเดอร์>/goblin.blend -P tools/blender/goblin_render.py -- <โฟลเดอร์>`
-- ภาพ: `docs/design/goblin-blender.png`, `docs/design/goblin-blender-face.png`
-- **แอนิเมชัน** (30 fps): `Walk` เดินย่องหลังค่อม 24 เฟรม วนลูปได้, `Slash` ง้างดาบข้ามไหล่ → ฟันเฉียงลง → ค้างท่า → กลับท่าเดิม 34 เฟรม
-  - `goblin.fbx` มีทั้ง 2 ท่า (take `Walk`, `Slash`) / `goblin_walk.fbx`, `goblin_slash.fbx` แยกท่าละไฟล์ (สำหรับนำเข้าทีละท่าใน Animation Editor)
-  - สร้างใหม่: `blender -b <โฟลเดอร์>/goblin.blend -P tools/blender/goblin_anim.py -- <โฟลเดอร์> gif`
-  - ภาพเคลื่อนไหว: `docs/design/goblin-walk.gif`, `docs/design/goblin-slash.gif`
-- นำเข้า Roblox: 3D Importer → เลือกไฟล์ FBX → Rig type R15 (หน่วย 1 = 1 stud) สีแต่ละชิ้นตั้งที่ MeshPart.Color ได้
+- `assets/goblin/goblin.fbx`: ก็อบลินเป็น mesh ผิวเนื้อเดียว สูง ~5.6 stud ใส่กระดูก R15 แล้ว (19 กระดูก รวม `LeftEar`, `RightEar`, `Sword`) ฝัง texture ไว้ในไฟล์ มีท่า `Walk` และ `Slash`
+- **ประติมากรรม:** ร่องย่นหน้าผาก, ร่องแก้ม (smile lines), ตีนกาข้างตา, รูจมูก, สะดือ แกะลงบนผิวจริง / สะบ้าเข่า, ตาตุ่ม, ลูกกระเดือก / เล็บแหลมที่นิ้วมือนิ้วเท้า / ผ้านุ่งขาดรุ่ยพลิ้ว, เสื้อหนังชายขาด, ขนสัตว์เป็นกระจุก, ดาบสันหนาคมบาง มีรอยบิ่น
+- **Texture PBR** (`assets/goblin/textures/`, 1024px): ผิว = color / normal / roughness (สีเขียวมะกอกไม่เรียบ, เงาในร่อง, ท้องสีอ่อน, จมูก-หู-ข้อนิ้ว-เข่าอมแดง, จุดด่าง, ผิวขรุขระ) / ของ = color / normal / roughness / metalness (หนังมีรอยขีด, ผ้าทอมีคราบ, ขนเป็นเส้น, เหล็กมีสนิมเป็นหย่อม, ฟันเหลือง)
+- 4 ชิ้น: `Goblin_Skin` (18k สามเหลี่ยม), `Goblin_Gear` (19k), `Goblin_Eye`, `Goblin_Pupil` (ทุกชิ้นต่ำกว่าลิมิต 20k ของ Roblox)
+- **แอนิเมชัน** (30 fps): `Walk` เดินย่องหลังค่อม 24 เฟรม วนลูปได้ / `Slash` ง้างดาบข้ามไหล่ → ฟันเฉียงลง → ค้างท่า → กลับท่าเดิม 34 เฟรม
+  - `goblin_walk.fbx`, `goblin_slash.fbx` แยกท่าละไฟล์ (สำหรับนำเข้าทีละท่าใน Animation Editor)
+- `assets/goblin/goblin.blend`: ไฟล์ Blender (ใช้คู่กับโฟลเดอร์ textures)
+- สร้างใหม่ทั้งหมด (โฟลเดอร์ `D`):
+  1. `blender -b -P tools/blender/goblin_build.py -- D` (โมเดล + กระดูก)
+  2. `blender -b D/goblin.blend -P tools/blender/goblin_texture.py -- D 2048` (ระบาย + bake texture)
+  3. `blender -b D/goblin.blend -P tools/blender/goblin_anim.py -- D gif` (ท่า + export FBX)
+  4. `blender -b D/goblin.blend -P tools/blender/goblin_render.py -- D` (ภาพเรนเดอร์)
+- ภาพ: `docs/design/goblin-blender.png`, `goblin-blender-face.png`, `goblin-walk.gif`, `goblin-slash.gif`
+- นำเข้า Roblox: 3D Importer → เลือก `goblin.fbx` → Rig type R15 (หน่วย 1 = 1 stud) ถ้า texture ไม่ติดมา ให้ใส่ SurfaceAppearance ในแต่ละ MeshPart แล้วอัปโหลดภาพจากโฟลเดอร์ textures (ColorMap / NormalMap / RoughnessMap / MetalnessMap)
 
 ### ตัวละคร
 - ใช้ตัวละคร **R15** ตั้งที่ StarterPlayer → `GameSettingsAvatar = R15` (ค่านี้อยู่ในไฟล์เกม ไม่ได้อยู่ใน repo ต้อง Save ใน RuStudio) หุ่นฝึกก็เป็น R15 ท่าใน FistAnimator ใช้ได้ทั้ง R6 และ R15

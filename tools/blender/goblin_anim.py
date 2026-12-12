@@ -159,6 +159,7 @@ def export(path, action=None):
     bpy.ops.export_scene.fbx(filepath=path, use_selection=False, object_types={"ARMATURE", "MESH"},
                              add_leaf_bones=False, axis_forward="-Z", axis_up="Y", apply_unit_scale=True,
                              mesh_smooth_type="FACE", use_armature_deform_only=False,
+                             path_mode="COPY" if action is None else "AUTO", embed_textures=action is None,
                              bake_anim=True, bake_anim_use_all_actions=(action is None),
                              bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True,
                              bake_anim_simplify_factor=0.0)
