@@ -23,7 +23,7 @@ local MOTORS = {
 
 local function V(x, y, z) return Vector3.new(x or 0, y or 0, z or 0) end
 
--- On R6 the legs hang from the torso, so leaning or twisting the Root also tilts the legs.
+-- The legs hang from the (lower) torso, so leaning or twisting the Root also tilts the legs.
 -- K() counter-rotates the hips by the Root angle so the feet stay planted under the body.
 local function K(t, pose)
 	local root = pose.Root

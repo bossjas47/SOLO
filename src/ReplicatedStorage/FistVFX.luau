@@ -9,6 +9,7 @@
 --   WindCone(origin, dir, length, scale) "air split": a tunnel of wind rings + streaks, air pushed to the sides
 --   GroundDust(pos, radius, scale)       dust wave rolling out along the ground
 --   Charge(part, duration, scale)        sparks pulled into a part while charging
+--   Barrage(root, hits, interval)        Hundred Fists: afterimages, pops, wind stream, dust
 
 local Debris = game:GetService("Debris")
 
@@ -17,7 +18,7 @@ local VFX = {}
 local TEX = {
 	spark = "rbxasset://textures/particles/sparkles_main.dds",
 	smoke = "rbxasset://textures/particles/smoke_main.dds",
-	core = "rbxasset://textures/particles/explosion01_core_main.dds",
+	core = "rbxasset://textures/particles/forcefield_glow_main.dds", -- white glow (explosion core is orange)
 	shock = "rbxasset://textures/particles/explosion01_shockwave_main.dds",
 	implode = "rbxasset://textures/particles/explosion01_implosion_main.dds",
 	vortex = "rbxasset://textures/particles/forcefield_vortex_main.dds",
@@ -243,6 +244,105 @@ function VFX.Charge(part, duration, scale)
 		Size = easeNS(5 * scale, 0.5 * scale, 2), Transparency = fadeOut(0.3),
 		Lifetime = rnd(duration * 0.8, duration), Speed = rnd(0, 0), ZOffset = 3, Rotation = rnd(0, 360), RotSpeed = rnd(-90, 90),
 	})
+end
+
+-- Hundred Fists: afterimage fists from both sides, a pop at every punch, a constant wind stream
+-- in front and dust at the feet, then a closing burst. One event drives the whole barrage.
+local TweenService = game:GetService("TweenService")
+
+local function ghostFist(cf, size)
+	local p = Instance.new("Part")
+	p.Name = "Ghost"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Material = Enum.Material.Neon
+	p.Color = PALE
+	p.Shape = Enum.PartType.Ball
+	p.Size = size
+	p.Transparency = 0.35
+	p.CFrame = cf
+	p.Parent = folder
+	return p
+end
+
+function VFX.Barrage(root, hits, interval)
+	if typeof(root) ~= "Instance" or not root:IsA("BasePart") then return end
+	hits = hits or 12
+	interval = interval or 0.08
+	local total = hits * interval
+	holder(root.CFrame, 0.1) -- makes sure the folder exists
+
+	-- continuous layers that follow the player
+	local front = Instance.new("Attachment")
+	front.CFrame = CFrame.new(0, 0.3, -2)
+	front.Parent = root
+	local feet = Instance.new("Attachment")
+	feet.CFrame = CFrame.new(0, -2.6, -0.5)
+	feet.Parent = root
+	Debris:AddItem(front, total + 1)
+	Debris:AddItem(feet, total + 1.5)
+	local streaks = layer(front, 0, {
+		Texture = TEX.smoke, Color = ColorSequence.new(PALE), LightEmission = 0.5, Brightness = 2,
+		Orientation = Enum.ParticleOrientation.VelocityParallel,
+		Squash = NumberSequence.new({ NumberSequenceKeypoint.new(0, -3), NumberSequenceKeypoint.new(1, -1.8) }),
+		Size = easeNS(0.5, 0.2, 2), Transparency = fadeOut(0.45), Lifetime = rnd(0.15, 0.25),
+		Speed = rnd(45, 70), Drag = 6, SpreadAngle = Vector2.new(22, 16), EmissionDirection = Enum.NormalId.Front, ZOffset = 1.5,
+	})
+	streaks.Rate = 55
+	local dustE = layer(feet, 0, {
+		Texture = TEX.smoke, Color = ColorSequence.new(DUST), LightEmission = 0, Brightness = 1.2,
+		Size = easeNS(1, 3.2, 3), Transparency = fadeInOut(0.55), Lifetime = rnd(0.6, 0.9),
+		Speed = rnd(6, 10), Drag = 4, SpreadAngle = Vector2.new(70, 20), EmissionDirection = Enum.NormalId.Back,
+		Rotation = rnd(0, 360), RotSpeed = rnd(-50, 50), ZOffset = -1,
+	})
+	dustE.Rate = 14
+
+	task.spawn(function()
+		for i = 1, hits do
+			if not root.Parent then break end
+			local cf = root.CFrame
+			local right = i % 2 == 1
+			-- 2 afterimage fists per beat, shooting forward from the punching side
+			for g = 1, 2 do
+				local x = (right and 1 or -1) * (0.6 + math.random() * 0.9)
+				local y = 0.2 + (math.random() - 0.5) * 1.6
+				local from = cf * CFrame.new(x, y, -1.2 - g * 0.3)
+				local to = cf * CFrame.new(x * 0.6, y, -4.2 - math.random() * 0.8)
+				local fist = ghostFist(from, Vector3.new(1.1, 1.1, 1.1))
+				TweenService:Create(fist, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					CFrame = to, Size = Vector3.new(0.8, 0.8, 2.4), Transparency = 1,
+				}):Play()
+				Debris:AddItem(fist, 0.14)
+			end
+			-- pop where this punch lands
+			local at = (cf * CFrame.new((right and 0.5 or -0.5) + (math.random() - 0.5), 0.3 + (math.random() - 0.5) * 1.4, -4)).Position
+			local h = holder(CFrame.lookAt(at, at + cf.LookVector), 0.8)
+			layer(h, 1, {
+				Texture = TEX.core, Color = ColorSequence.new(WHITE), LightEmission = 1, Brightness = 3,
+				Size = easeNS(1.8, 0.4, 2), Transparency = fadeOut(0.1), Lifetime = rnd(0.08, 0.1),
+				Speed = rnd(0, 0), ZOffset = 4, Rotation = rnd(0, 360),
+			})
+			layer(h, 1, {
+				Texture = TEX.shock, Color = ColorSequence.new(PALE), LightEmission = 0.5, Brightness = 2,
+				Size = easeNS(0.6, 3.4, 3), Transparency = fadeOut(0.25), Lifetime = rnd(0.16, 0.2),
+				Speed = rnd(0, 0), ZOffset = 3, Rotation = rnd(0, 360),
+			})
+			layer(h, 3, {
+				Texture = TEX.spark, Color = ColorSequence.new(WHITE), LightEmission = 1, Brightness = 6,
+				Orientation = Enum.ParticleOrientation.VelocityParallel,
+				Squash = NumberSequence.new({ NumberSequenceKeypoint.new(0, -2.4), NumberSequenceKeypoint.new(1, -0.5) }),
+				Size = easeNS(0.35, 0.05, 2), Transparency = fadeOut(0), Lifetime = rnd(0.14, 0.22),
+				Speed = rnd(30, 50), Drag = 9, SpreadAngle = Vector2.new(60, 60), EmissionDirection = Enum.NormalId.Front, ZOffset = 2.5,
+			})
+			task.wait(interval)
+		end
+		streaks.Enabled = false
+		dustE.Enabled = false
+		if root.Parent then
+			local cf = root.CFrame
+			VFX.Impact((cf * CFrame.new(0, 0.3, -4.5)).Position, cf.LookVector, 1.6)
+			VFX.WindCone(cf.Position, cf.LookVector, 10, 1.1)
+		end
+	end)
 end
 
 -- safety cap so phones never stutter: skip new effects while too many are still alive

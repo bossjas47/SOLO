@@ -249,29 +249,17 @@ end
 -- C: barrage of fists
 skills.C = function(player, root, cfg)
 	task.wait(0.06)
+	vfx("Barrage", root, cfg.hits, 0.08) -- all visuals are drawn on clients
 	for n = 1, cfg.hits do
 		if not root.Parent then return end
 		local dir = flatLook(root)
-		local side = root.CFrame.RightVector * (math.random() - 0.5) * 3
-		local up = Vector3.new(0, (math.random() - 0.5) * 2.5, 0)
-		local from = root.Position + dir * 1.5 + side + up
-		local fist = neon(Vector3.new(1.4, 1.4, 1.8), CFrame.lookAt(from, from + dir), WHITE)
-		TweenService:Create(fist, TweenInfo.new(0.12), {
-			CFrame = CFrame.lookAt(from + dir * 5, from + dir * 6),
-			Transparency = 1,
-		}):Play()
-		Debris:AddItem(fist, 0.15)
-		fist.Transparency = 0.35
-		if n % 3 == 1 then vfx("WindCone", from, dir, 6, 0.5) end
-		Sounds.Play("Rapid", root)
+		if n % 2 == 1 then Sounds.Play("Rapid", root) end
 		hitArea(player, root.Position + dir * 4.5, 5.5, cfg.damage, function()
 			return dir * 4
 		end)
 		task.wait(0.08)
 	end
-	local dir = flatLook(root)
-	burst(CFrame.new(root.Position + dir * 5), 4, PALE, 3, 0.3)
-	Sounds.Play("HeavyHit", root.Position + dir * 5)
+	Sounds.Play("HeavyHit", root.Position + flatLook(root) * 5)
 end
 
 -- V: Titan Fist: gather power, then one huge straight punch that sends a shockwave forward
@@ -451,7 +439,7 @@ end
 
 local function spawnDummy(cf)
 	local ok, model = pcall(function()
-		return Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R6)
+		return Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
 	end)
 	if not ok or not model then
 		model = blockDummy()
