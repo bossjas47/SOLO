@@ -212,15 +212,42 @@ end
 local skills = {}
 
 -- Z: dash forward and punch
+-- how far the attacker may dash forward without running into / under the first target ahead
+local function dashRoom(player, root, dir, maxDist)
+	local room = maxDist
+	local models = {}
+	local folder = workspace:FindFirstChild("TrainingDummies")
+	if folder then
+		for _, d in ipairs(folder:GetChildren()) do table.insert(models, d) end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p.Character then table.insert(models, p.Character) end
+	end
+	for _, model in ipairs(models) do
+		local m = model:FindFirstChildOfClass("Humanoid")
+		if m and m.Health > 0 then
+			local r = rootOf(model)
+			if r then
+				local off = r.Position - root.Position
+				local ahead = off:Dot(dir)
+				local side = (off - dir * ahead)
+				side = Vector3.new(side.X, 0, side.Z).Magnitude
+				if ahead > 0 and side < 3.5 then
+					room = math.min(room, math.max(0, ahead - 3.2))
+				end
+			end
+		end
+	end
+	return room
+end
+
 skills.Z = function(player, root, cfg)
 	local dir = flatLook(root)
-	lunge(root, dir * 40, 0.12)
+	local room = dashRoom(player, root, dir, 4.8) -- stop just in front of the target
+	if room > 0.2 then lunge(root, dir * (room / 0.12), 0.12) end
 	Sounds.Play("HeavySwing", root)
-	vfx("WindCone", root.Position, dir, 12, 1)
-	burst(root.CFrame * CFrame.new(0, 0, -2), 2.5, WHITE, 2, 0.2)
 	task.wait(0.16)
 	local front = root.Position + dir * 4
-	burst(CFrame.new(front), 3, PALE, 2.8, 0.25)
 	hitArea(player, front, 6, cfg.damage, function(t)
 		return dir * 16
 	end, "HeavyHit")
@@ -232,15 +259,6 @@ skills.X = function(player, root, cfg)
 	local dir = flatLook(root)
 	local front = root.Position + dir * 4
 	Sounds.Play("Uppercut", root)
-	local arc = neon(Vector3.new(1, 8, 2), CFrame.new(front) * CFrame.Angles(math.rad(-20), 0, 0), WHITE)
-	arc.Transparency = 0.45
-	vfx("WindCone", front - Vector3.new(0, 1.5, 0), (dir * 0.35 + Vector3.new(0, 1, 0)).Unit, 10, 0.9)
-	TweenService:Create(arc, TweenInfo.new(0.3), {
-		CFrame = CFrame.new(front + Vector3.new(0, 8, 0)) * CFrame.Angles(math.rad(-20), 0, 0),
-		Transparency = 1,
-	}):Play()
-	Debris:AddItem(arc, 0.35)
-	burst(CFrame.new(front), 4, PALE, 2.5, 0.3)
 	hitArea(player, front, 7, cfg.damage, function()
 		return dir * 8 + Vector3.new(0, 30, 0)
 	end, "HeavyHit")
@@ -249,7 +267,6 @@ end
 -- C: barrage of fists
 skills.C = function(player, root, cfg)
 	task.wait(0.06)
-	vfx("Barrage", root, cfg.hits, 0.08) -- all visuals are drawn on clients
 	for n = 1, cfg.hits do
 		if not root.Parent then return end
 		local dir = flatLook(root)
@@ -265,8 +282,7 @@ end
 -- V: Titan Fist: gather power, then one huge straight punch that sends a shockwave forward
 skills.V = function(player, root, cfg)
 	Sounds.Play("Charge", root)
-	local arm = player.Character:FindFirstChild("Right Arm") or player.Character:FindFirstChild("RightHand") or root
-	vfx("Charge", arm, 0.45, 1.2) -- energy pulled into the fist
+	-- charge visuals (aura, sparks into the fist) are part of the client "Skill" timeline
 	task.wait(0.45)
 	if not root.Parent then return end
 	local dir = flatLook(root)
@@ -274,29 +290,8 @@ skills.V = function(player, root, cfg)
 	task.wait(0.06)
 	local origin = root.Position
 	Sounds.Play("Boom", origin + dir * 4)
-	vfx("WindCone", origin, dir, 24, 2)
 	shakeRemote:FireAllClients(origin, 16)
 	GroundFX.Trench(origin - Vector3.new(0, 2.5, 0), dir, 20)
-	-- shockwave rings travelling forward, facing the punch direction
-	for k = 0, 2 do
-		local at = origin + dir * (4 + k * 6)
-		local wave = neon(Vector3.new(0.4, 3, 3), CFrame.lookAt(at, at + dir) * CFrame.Angles(0, math.rad(90), 0), k == 0 and WHITE or PALE, Enum.PartType.Cylinder)
-		wave.Transparency = 0.45 + k * 0.15
-		TweenService:Create(wave, TweenInfo.new(0.35 + k * 0.08, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
-			Size = Vector3.new(0.4, 14 + k * 4, 14 + k * 4),
-			CFrame = CFrame.lookAt(at + dir * 6, at + dir * 7) * CFrame.Angles(0, math.rad(90), 0),
-			Transparency = 1,
-		}):Play()
-		Debris:AddItem(wave, 0.5 + k * 0.08)
-	end
-	local beam = neon(Vector3.new(2.5, 2.5, 4), CFrame.lookAt(origin + dir * 4, origin + dir * 5), WHITE)
-	TweenService:Create(beam, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.new(0.3, 0.3, 26),
-		CFrame = CFrame.lookAt(origin + dir * 16, origin + dir * 17),
-		Transparency = 1,
-	}):Play()
-	Debris:AddItem(beam, 0.35)
-	burst(CFrame.new(origin + dir * 4), 4, WHITE, 2.8, 0.3)
 	-- one hit per target along the line in front
 	local hitSet = {}
 	local params = OverlapParams.new()
@@ -326,10 +321,6 @@ skills.F = function(player, root, cfg)
 	task.wait(0.25)
 	Sounds.Play("Stomp", ground)
 	GroundFX.Crater(ground, 9)
-	vfx("GroundDust", ground, 11, 1.4)
-	ring(ground + Vector3.new(0, 0.3, 0), 4, 48, WHITE, 0.5)
-	ring(ground + Vector3.new(0, 0.6, 0), 2, 30, PALE, 0.35)
-	burst(CFrame.new(ground), 6, WHITE, 3, 0.35)
 	shakeRemote:FireAllClients(ground, 14)
 	hitArea(player, ground, 22, cfg.damage, function(t)
 		local away = t.Position - ground
@@ -350,14 +341,13 @@ local function punch(player, root)
 	combos[player] = c
 	local finisher = c.index == 4
 	animRemote:FireAllClients(player.Character, "Punch" .. c.index)
+	vfx("Skill", "Punch", root, c.index == 4)
 	task.wait(finisher and 0.18 or 0.08)
 	if not root.Parent then return finisher end
 	local dir = flatLook(root)
 	local front = root.Position + dir * 3.5
 	lunge(root, dir * (finisher and 26 or 14), 0.08)
 	Sounds.Play(finisher and "HeavySwing" or "Swing", root)
-	vfx("WindCone", root.Position + dir, dir, finisher and 9 or 5, finisher and 1 or 0.55)
-	burst(CFrame.new(front), finisher and 2.6 or 1.5, finisher and PALE or WHITE, 2.2, 0.15)
 	hitArea(player, front, 5, finisher and P.finisherDamage or P.damage, function()
 		return finisher and (dir * 38 + Vector3.new(0, 6, 0)) or dir * 4
 	end, finisher and "HeavyHit" or "Hit")
@@ -397,6 +387,7 @@ remote.OnServerEvent:Connect(function(player, key, target)
 	cds.busy = now + 0.4
 	remote:FireClient(player, key, cfg.cooldown)
 	animRemote:FireAllClients(character, key)
+	vfx("Skill", key, root, key == "C" and cfg.hits or nil)
 	task.spawn(skills[key], player, root, cfg, target)
 end)
 
