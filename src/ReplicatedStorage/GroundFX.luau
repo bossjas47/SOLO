@@ -59,10 +59,15 @@ local function groundAt(pos)
 	if hit.Instance:IsA("Terrain") then
 		local ok, c = pcall(function() return workspace.Terrain:GetMaterialColor(hit.Material) end)
 		if ok and c then color = c end
+		if tostring(hit.Material):find("Grass") then color = DEFAULT_COLOR end
 	elseif hit.Instance:IsA("BasePart") and NATURAL[hit.Instance.Material] then
 		color, material = hit.Instance.Color, hit.Instance.Material
 	end
 	-- anything else (plastic baseplate, floors...) gets plain brown dirt and rock
+	-- digging into grass shows the dirt underneath, not green rocks
+	if material == Enum.Material.Grass or tostring(material):find("Grass") then
+		color, material = DEFAULT_COLOR, Enum.Material.Slate
+	end
 	return hit.Position, color, material
 end
 

@@ -24,6 +24,12 @@
 ### กล้องสั่น
 - `src/StarterPlayerScripts/ExplosionShake.client.luau`: กล้องสั่นเมื่อมีแรงกระแทกหนักอยู่ใกล้ (Titan Fist, Quake Stomp)
 
+### ป่า (Forest)
+- `src/ServerScriptService/ForestBuilder.luau`: สร้างป่าสลับที่โล่งรอบลานเกิด/ลานฝึก ใช้ noise กำหนดว่าตรงไหนเป็นป่าทึบหรือที่โล่ง ต้นไม้สูง 4 แบบสลับกัน: สน (Pine), โอ๊ก (Oak), เบิร์ช (Birch ลำต้นขาว), ไซเปรส (Cypress สูงเป็นแท่ง) มีพุ่มไม้ หิน และขอนไม้ในที่โล่ง พื้น Baseplate เปลี่ยนเป็นหญ้า
+- ปรับได้ใน `ForestBuilder.Config`: `Seed` (เปลี่ยนเลขได้ป่าแบบใหม่), `ClearRadius` (ลานโล่งกลาง), `OuterRadius` (ป่ากว้างแค่ไหน), `Spacing` (ความถี่ต้นไม้), `NoiseScale` (ขนาดดงป่า/ที่โล่ง)
+- `src/ServerScriptService/Forest.server.luau`: ถ้าในแมพยังไม่มี `workspace.Forest` จะสร้างให้ตอนเริ่มเกม (ทยอยสร้างทีละนิด ไม่ค้าง) ถ้า Save แมพไว้พร้อมป่าแล้วจะไม่สร้างซ้ำ
+- ใบไม้ชนไม่ได้ (เดินทะลุ/สกิลไม่ติด) ลำต้นชนได้ ใบไม้ทรงรีใช้ Block + SpecialMesh Sphere เพราะ Part ทรง Ball จะกลมเสมอ
+
 ### ตัวละคร
 - ใช้ตัวละคร **R15** ตั้งที่ StarterPlayer → `GameSettingsAvatar = R15` (ค่านี้อยู่ในไฟล์เกม ไม่ได้อยู่ใน repo ต้อง Save ใน RuStudio) หุ่นฝึกก็เป็น R15 ท่าใน FistAnimator ใช้ได้ทั้ง R6 และ R15
 - `src/StarterPlayerScripts/NoJump.client.luau`: ปิดการกระโดด และซ่อนปุ่มกระโดดบนจอสัมผัส
