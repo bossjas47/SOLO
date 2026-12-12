@@ -25,6 +25,10 @@
 - `src/ReplicatedStorage/FireStrike.luau`: เอฟเฟกต์อุกกาบาตระเบิดไฟ ใช้กับสกิล V (Meteor Fist) ปรับค่าได้ใน `FireStrike.Config`
 - `src/StarterPlayerScripts/ExplosionShake.client.luau`: กล้องสั่นเมื่อระเบิดอยู่ใกล้
 
+### ตัวละคร
+- ใช้ตัวละคร **R6** ตั้งที่ StarterPlayer → `GameSettingsAvatar = R6` (ค่านี้อยู่ในไฟล์เกม ไม่ได้อยู่ใน repo ต้อง Save ใน RuStudio)
+- `src/StarterPlayerScripts/NoJump.client.luau`: ปิดการกระโดด และซ่อนปุ่มกระโดดบนจอสัมผัส
+
 ### สไตล์ต่อสู้: หมัด (Fist)
 - `src/ReplicatedStorage/FistConfig.luau`: ข้อมูลสกิล (ชื่อ คูลดาวน์ Mastery ที่ต้องมี และดาเมจ) แก้ตัวเลขที่ไฟล์นี้ได้
 - `src/ServerScriptService/FistCombat.server.luau`: ตรวจคูลดาวน์และ Mastery, ฮิตบ็อกซ์, ดาเมจ, กระเด็น, เอฟเฟกต์, XP และหุ่นฝึก 3 ตัว
@@ -39,6 +43,6 @@
 | V | Meteor Fist: อุกกาบาตไฟลงที่เมาส์ชี้ | 200 | 18 วิ | 60 |
 | F | Quake Stomp: คลื่นกระแทกรอบตัว | 300 | 14 วิ | 35 |
 
-แอนิเมชันทั้งหมดอยู่ใน `src/ReplicatedStorage/FistAnimator.luau` สร้างเป็น KeyframeSequence ตอนเกมรัน แล้วเล่นผ่าน Animator ของตัวละคร ไม่ต้องอัปโหลดไฟล์แอนิเมชัน ปรับท่าได้โดยแก้มุมใน `A.Z` ถึง `A.F`
+แอนิเมชันทั้งหมดอยู่ใน `src/ReplicatedStorage/FistAnimator.luau` สร้างเป็น KeyframeSequence ตอนเกมรัน แล้วเล่นผ่าน Animator ของตัวละคร ไม่ต้องอัปโหลดไฟล์แอนิเมชัน ปรับท่าได้โดยแก้มุมใน `A.Z` ถึง `A.F` ถ้าลำตัวเอนหรือบิด ขาจะถูกหมุนกลับให้ยืนตรงกับพื้นอัตโนมัติ และใช้ `Animator.Preview(ตัวละคร, "Z", 0.25)` เพื่อหยุดดูท่าแต่ละจังหวะได้
 
 เวลาทดสอบใน Studio ผู้เล่นจะได้ Mastery 300 ทันที ใช้ได้ทุกท่า ส่วนในเกมจริงเริ่มที่ 1 และได้ XP ทุกครั้งที่ตีโดน
