@@ -43,6 +43,10 @@
 - `assets/goblin/goblin.blend`: ไฟล์ Blender เปิดแก้ต่อได้
 - สร้างใหม่: `blender -b -P tools/blender/goblin_build.py -- <โฟลเดอร์>` และเรนเดอร์ภาพ `blender -b <โฟลเดอร์>/goblin.blend -P tools/blender/goblin_render.py -- <โฟลเดอร์>`
 - ภาพ: `docs/design/goblin-blender.png`, `docs/design/goblin-blender-face.png`
+- **แอนิเมชัน** (30 fps): `Walk` เดินย่องหลังค่อม 24 เฟรม วนลูปได้, `Slash` ง้างดาบข้ามไหล่ → ฟันเฉียงลง → ค้างท่า → กลับท่าเดิม 34 เฟรม
+  - `goblin.fbx` มีทั้ง 2 ท่า (take `Walk`, `Slash`) / `goblin_walk.fbx`, `goblin_slash.fbx` แยกท่าละไฟล์ (สำหรับนำเข้าทีละท่าใน Animation Editor)
+  - สร้างใหม่: `blender -b <โฟลเดอร์>/goblin.blend -P tools/blender/goblin_anim.py -- <โฟลเดอร์> gif`
+  - ภาพเคลื่อนไหว: `docs/design/goblin-walk.gif`, `docs/design/goblin-slash.gif`
 - นำเข้า Roblox: 3D Importer → เลือกไฟล์ FBX → Rig type R15 (หน่วย 1 = 1 stud) สีแต่ละชิ้นตั้งที่ MeshPart.Color ได้
 
 ### ตัวละคร
