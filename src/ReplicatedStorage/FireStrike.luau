@@ -102,15 +102,18 @@ function FireStrike.Explode(pos: Vector3)
 	local cfg = FireStrike.Config
 	local r = cfg.BlastRadius
 
-	-- physics / damage
-	local boom = Instance.new("Explosion")
-	boom.Position = pos
-	boom.BlastRadius = r
-	boom.BlastPressure = cfg.Damage and 600000 or 0
-	boom.DestroyJointRadiusPercent = cfg.Damage and 1 or 0
-	boom.ExplosionType = Enum.ExplosionType.NoCraters
-	boom.Visible = false
-	boom.Parent = workspace
+	-- physics / damage: only when Damage is on (RuStudio's Explosion kills humanoids even with
+	-- DestroyJointRadiusPercent = 0, so it must not exist at all for a visual-only blast)
+	if cfg.Damage then
+		local boom = Instance.new("Explosion")
+		boom.Position = pos
+		boom.BlastRadius = r
+		boom.BlastPressure = 600000
+		boom.DestroyJointRadiusPercent = 1
+		boom.ExplosionType = Enum.ExplosionType.NoCraters
+		boom.Visible = false
+		boom.Parent = workspace
+	end
 
 	-- core fireball: expands fast, shifts yellow -> red, fades
 	local core = fxPart(Vector3.one * 4, CFrame.new(pos), YELLOW, Enum.PartType.Ball)
