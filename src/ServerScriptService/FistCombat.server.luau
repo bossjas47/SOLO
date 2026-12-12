@@ -8,6 +8,7 @@ local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage:WaitForChild("FistConfig"))
 local Sounds = require(ReplicatedStorage:WaitForChild("FistSounds"))
+local GroundFX = require(ReplicatedStorage:WaitForChild("GroundFX"))
 
 local shakeRemote = ReplicatedStorage:FindFirstChild("ExplosionShake") or Instance.new("RemoteEvent")
 shakeRemote.Name = "ExplosionShake"
@@ -280,6 +281,7 @@ skills.V = function(player, root, cfg)
 	local origin = root.Position
 	Sounds.Play("Boom", origin + dir * 4)
 	shakeRemote:FireAllClients(origin, 16)
+	GroundFX.Trench(origin - Vector3.new(0, 2.5, 0), dir, 20)
 	-- shockwave rings travelling forward, facing the punch direction
 	for k = 0, 2 do
 		local at = origin + dir * (4 + k * 6)
@@ -328,6 +330,7 @@ skills.F = function(player, root, cfg)
 	local ground = root.Position - Vector3.new(0, hum and (hum.HipHeight + root.Size.Y / 2) or 3, 0)
 	task.wait(0.25)
 	Sounds.Play("Stomp", ground)
+	GroundFX.Crater(ground, 9)
 	ring(ground + Vector3.new(0, 0.3, 0), 4, 48, WHITE, 0.5)
 	ring(ground + Vector3.new(0, 0.6, 0), 2, 30, PALE, 0.35)
 	burst(CFrame.new(ground), 6, WHITE, 3, 0.35)
